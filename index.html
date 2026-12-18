@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deutsch Mentor · A1 → B2</title>
+<style>
+:root{--bg:#0f1420;--panel:#171e30;--card:#1d2640;--line:#2c3758;--txt:#e8ecf7;--mut:#93a0c4;--acc:#ffb703;--ok:#3ddc97;--bad:#ff5c7a;--mid:#ffd166;--blue:#5aa9ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+#app{display:grid;grid-template-columns:200px 1fr 330px;min-height:100vh}
+nav{background:var(--panel);border-right:1px solid var(--line);padding:14px 10px;position:sticky;top:0;height:100vh;overflow:auto}
+nav h1{font-size:17px;margin:4px 8px 14px;color:var(--acc)}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--txt);padding:10px 12px;border-radius:10px;font-size:15px;cursor:pointer}
+nav button:hover{background:var(--card)}nav button.on{background:var(--card);color:var(--acc);font-weight:600}
+main{padding:22px 26px;max-width:900px;width:100%}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:16px;position:sticky;top:0;height:100vh;overflow:auto}
+h1,h2,h3{margin:.2em 0 .5em}.muted{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat b{display:block;font-size:26px;color:var(--acc)}
+button.b,a.b{background:var(--acc);color:#1a1a1a;border:0;border-radius:10px;padding:9px 15px;font-weight:600;cursor:pointer;font-size:15px;text-decoration:none;display:inline-block;margin:3px 4px 3px 0}
+button.b.g{background:#2c3758;color:var(--txt)}button.b.sm{padding:5px 10px;font-size:14px}
+button.opt{display:block;width:100%;text-align:left;background:#26315a;border:1px solid var(--line);color:var(--txt);padding:11px 14px;border-radius:10px;margin:7px 0;font-size:16px;cursor:pointer}
+button.opt:hover{border-color:var(--acc)}button.opt.ok{background:#14543b;border-color:var(--ok)}button.opt.no{background:#5a2233;border-color:var(--bad)}
+input[type=text],textarea,select{width:100%;background:#0f1730;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px;font-family:inherit}
+textarea{min-height:200px}
+.bar{height:10px;background:#0f1730;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--bad),var(--mid),var(--ok))}
+.row{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row .de{font-size:19px;font-weight:600}.row .res{grid-column:1/-1}
+.w{display:inline-block;padding:1px 6px;margin:2px;border-radius:6px;font-weight:600}.w.s2{background:#14543b}.w.s1{background:#6b5a14}.w.s0{background:#5a2233}
+.fb{margin-top:10px;padding:10px;border-radius:10px;background:#0f1730}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:20px;background:#26315a;color:var(--mut);margin-right:6px}
+.pass{font-size:18px;line-height:1.8;background:#0f1730;padding:14px;border-radius:10px}.pass span{cursor:pointer;border-radius:4px}.pass span:hover{background:#3a4a80}
+.chips button{margin:3px}
+#bubble{background:#0f1730;border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;min-height:70px;white-space:pre-wrap;font-size:15px}
+#avatar{width:100%;max-width:230px;display:block;margin:0 auto}
+.eyes{transform-origin:100px 100px;animation:blink 4.5s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+#mic{display:inline-block;padding:3px 10px;border-radius:20px;background:#26315a;font-size:13px;color:var(--mut)}#mic.on{background:var(--bad);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.5}}
+#overlay{position:fixed;inset:0;background:#0b0f1aee;display:flex;align-items:center;justify-content:center;z-index:9;padding:20px}
+#overlay .card{max-width:520px}
+.warn{color:var(--mid)}
+@media(max-width:1000px){#app{grid-template-columns:1fr}nav{position:static;height:auto;display:flex;flex-wrap:wrap}nav h1{width:100%}nav button{width:auto}aside{position:static;height:auto;order:-1}main{padding:14px}}
+</style>
+</head>
+<body>
+<div id="overlay"><div class="card"><h2>Deutsch Mentor</h2>
+<p>Your personal German teacher: speaking, listening, reading, writing, grammar and mock tests from A1 to B2. It adapts to your mistakes.</p>
+<p class="muted" id="envcheck"></p>
+<button class="b" id="startBtn">Start class ▶</button></div></div>
+<div id="app">
+<nav id="nav"></nav>
+<main id="main"></main>
+<aside>
+<svg id="avatar" viewBox="0 0 200 230" aria-label="Teacher">
+<path d="M20 230 Q20 175 70 165 L130 165 Q180 175 180 230Z" fill="#2b3a67"/>
+<path d="M86 165 L100 198 L114 165Z" fill="#f4f4f4"/>
+<path d="M96 176 L104 176 L107 214 L100 224 L93 214Z" fill="#c1272d"/>
+<rect x="86" y="138" width="28" height="32" rx="8" fill="#d9ab85"/>
+<ellipse cx="100" cy="98" rx="52" ry="60" fill="#ecc19c"/>
+<path d="M47 96 Q42 36 100 34 Q158 36 153 96 Q142 62 100 60 Q58 62 47 96Z" fill="#4a3b32"/>
+<g stroke="#3a2d26" stroke-width="5" stroke-linecap="round"><line id="bl" x1="66" y1="82" x2="90" y2="80"/><line id="br" x1="110" y1="80" x2="134" y2="82"/></g>
+<g class="eyes"><ellipse cx="78" cy="100" rx="9" ry="7" fill="#fff"/><ellipse cx="122" cy="100" rx="9" ry="7" fill="#fff"/><circle cx="78" cy="100" r="4" fill="#222"/><circle cx="122" cy="100" r="4" fill="#222"/></g>
+<g fill="none" stroke="#1d1d1d" stroke-width="3"><circle cx="78" cy="100" r="17"/><circle cx="122" cy="100" r="17"/><line x1="95" y1="100" x2="105" y2="100"/></g>
+<path d="M100 106 L96 124 Q100 128 104 124" stroke="#c4936d" stroke-width="2.5" fill="none"/>
+<path id="mouth" d="M82 138 Q100 152 118 138" stroke="#7a2d2d" stroke-width="4" fill="none" stroke-linecap="round"/>
+</svg>
+<div class="muted" style="text-align:center">Herr Weber · your teacher &nbsp; <span id="mic">🎤 idle</span></div>
+<div id="bubble">Willkommen!</div>
+<div style="text-align:center"><button class="b g sm" id="stopTalk">⏹ Stop voice</button></div>
+</aside>
+</div>
+
+<script>
+"use strict";
+/* ============ helpers ============ */
+const LV=['A1','A2','B1','B2'];const li=l=>LV.indexOf(l);
+const $=(s,r=document)=>r.querySelector(s);
+function el(tag,attrs,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v);}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(c));}return e;}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const btn=(t,f,title,cls='b g sm')=>el('button',{class:cls,onclick:f,title:title||''},t);
+const pct=x=>Math.round(x*100);
+function bar(label,v){return el('div',{style:'margin:8px 0'},el('div',{class:'muted'},`${label} — ${pct(v)}%`),el('div',{class:'bar'},el('i',{style:`width:${pct(v)}%`})));}
+function view(node){$('#main').replaceChildren(node);window.scrollTo(0,0);}
+const norm=s=>(s||'').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,'').replace(/\s+/g,' ').trim();
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[n];}
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ============ state ============ */
+const KEY='deutsch_mentor_v1';
+const defaults=()=>({mastery:{},q:{},sounds:{},skills:{},mocks:[],writing:[],xp:0,days:{},settings:{rate:0.85,pitch:0.85,guidance:true,voice:'',placed:false}});
+let S=(()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s){const d=defaults();return Object.assign(d,s,{settings:Object.assign(d.settings,s.settings||{})});}}catch(e){}return defaults();})();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const mast=t=>S.mastery[t]||0;
+const tdy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const touch=()=>{S.days[tdy()]=(S.days[tdy()]||0)+1;};
+function streak(){let n=0;const d=new Date();const f=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');if(!S.days[f(d)])d.setDate(d.getDate()-1);while(S.days[f(d)]){n++;d.setDate(d.getDate()-1);}return n;}
+function bumpSkill(k,v){const s=S.skills[k]||{v:0,n:0};s.v=s.n<5?(s.v*s.n+v)/(s.n+1):s.v*0.85+v*0.15;s.n++;S.skills[k]=s;}
+
+/* ============ content: sounds ============ */
+const SOUNDS=[
+{id:'ue',n:'ü',re:/ü/i,tip:'No such vowel in Telugu/Hindi/Urdu. Say "ee" (ఈ / ई / ای) and, WITHOUT moving the tongue, round your lips tightly as for "oo".',drill:['über','Küche','fünf','müde','Bücher','grün','für']},
+{id:'oe',n:'ö',re:/ö/i,tip:'Say "e/ay" (ఏ / ए / اے) and round the lips as for "o". Tongue stays forward.',drill:['schön','Öl','können','hören','zwölf','Löffel']},
+{id:'ae',n:'ä',re:/ä/i,tip:'Like the short "e" in "bed" (like ఎ / ऍ). Mädchen = MEHD-khen.',drill:['Mädchen','spät','Käse','Bär','Äpfel']},
+{id:'ich',n:'ich-Laut (soft ch)',re:/[eiäöüylnr]ch/i,tip:'After e, i, ä, ö, ü, l, n, r: soft hiss, tongue high near the palate, like a whispered "hy". NOT "k", NOT "sh".',drill:['ich','nicht','Küche','Milch','richtig','Bücher','möchte']},
+{id:'ach',n:'ach-Laut (rough ch)',re:/[aou]ch/i,tip:'After a, o, u, au: rough sound from the back of the throat — the same as Urdu خ / Hindi ख़ in "khabar".',drill:['Buch','Nacht','auch','machen','noch','Woche']},
+{id:'sch',n:'sch',re:/sch/i,tip:'Like "sh" in "ship" (like Hindi श / Urdu ش), lips slightly rounded.',drill:['Schule','schnell','Fisch','Schwester','schreiben']},
+{id:'spst',n:'sp / st at word start',re:/\b(sp|st)/i,tip:'At the start of a word, s becomes "sh": Sprache = SHPRAH-kheh, Straße = SHTRAH-seh.',drill:['Sprache','Straße','Stein','spielen','Stuhl','spät']},
+{id:'z',n:'z = ts',re:/z/i,tip:'Always "ts" as in "cats": Zeit = tsite, Zimmer = TSIM-mer.',drill:['Zeit','zehn','Zimmer','ganz','Katze','Zug']},
+{id:'w',n:'w = v',re:/\bw/i,tip:'W is pronounced like English V (or a soft Hindi व): Wasser = VAH-ser.',drill:['Wasser','wir','wohnen','Wetter','Woche']},
+{id:'v',n:'v = f',re:/\bv[aeiouö]|\bver/i,tip:'V is usually an F sound: Vater = FAH-ter, viel = feel, vier = feer.',drill:['Vater','viel','vier','vor','Vogel','Verkehr']},
+{id:'s',n:'s before vowel = z',re:/\bs[aeiouäöü]/i,tip:'S before a vowel is voiced like Z: Sonne = ZON-neh, sieben = ZEE-ben.',drill:['Sonne','sieben','sagen','See','Sofa']},
+{id:'r',n:'r',re:/r/i,tip:'Standard German r is made at the back of the throat (like a soft gargle). Your rolled Telugu/Hindi r is understood, but try the throat r; after a vowel it nearly disappears (besser = BESS-ah).',drill:['rot','Brot','Frau','richtig','Reise','fahren','besser']},
+{id:'ei',n:'ei / ie / eu',re:/ei|ie|eu|äu/i,tip:'ei = "eye", ie = long "ee", eu/äu = "oy". Weiß = vice, Wien = Veen, heute = HOY-teh.',drill:['nein','Wien','heute','Freund','Bäume','Liebe']},
+{id:'final',n:'final b/d/g = p/t/k',re:/[bdg]\b/i,tip:'At the END of a word b, d, g are unvoiced: Hund = hunt, Tag = tahk, Berg = bairk.',drill:['Hund','Tag','Kind','Berg','gelb','Bad']},
+{id:'ss',n:'ß / ss',re:/ß|ss/i,tip:'Sharp "s": Straße = SHTRAH-seh. ß after long vowels/diphthongs, ss after short vowels.',drill:['Straße','heiß','Wasser','essen','groß']}
+];
+
+/* ============ content: lessons ============ */
+const TOPICS=[
+{id:'alphabet',n:'Alphabet & letter names',l:'A1',intro:`<p>German uses the 26 letters you know plus <b>Ä Ö Ü ß</b>. Spelling is regular: once you know the rules you can read any word aloud.</p><p>A <i>ah</i> · B <i>bay</i> · C <i>tsay</i> · D <i>day</i> · E <i>ay</i> · F <i>eff</i> · G <i>gay</i> · H <i>hah</i> · I <i>ee</i> · J <i>yot</i> · K <i>kah</i> · L <i>ell</i> · M <i>emm</i> · N <i>enn</i> · O <i>oh</i> · P <i>pay</i> · Q <i>koo</i> · R <i>err</i> · S <i>ess</i> · T <i>tay</i> · U <i>oo</i> · V <i>fow</i> · W <i>vay</i> · X <i>iks</i> · Y <i>ÜP-si-lon</i> · Z <i>tset</i></p>`,my:'Your Telugu/Hindi/Urdu vowels are already pure and short. Keep them. Do NOT glide: German "O" is a clean "oh", not "oh-w".',ex:[['A, B, C, D, E, F, G, H','Letters 1–8'],['I, J, K, L, M, N, O, P','Letters 9–16'],['Q, R, S, T, U, V, W, X, Y, Z','Letters 17–26'],['Ä, Ö, Ü, Eszett','The special letters'],['Wie schreibt man das?','How do you spell that?'],['Mein Name wird R, A, V, I geschrieben.','My name is spelled R-A-V-I.']]},
+{id:'umlaut',n:'Umlauts & the two "ch" sounds',l:'A1',intro:`<p>Three sounds decide whether you sound German: <b>ü</b>, <b>ö</b> and <b>ch</b>.</p><ul><li><b>ü</b>: say "ee", then round the lips for "oo" without moving the tongue.</li><li><b>ö</b>: say "ay", then round the lips for "o".</li><li><b>ich-Laut</b> (after e, i, ä, ö, ü): soft hiss. <b>ach-Laut</b> (after a, o, u): rough, back of the throat.</li></ul>`,my:'ach-Laut = Urdu خ / Hindi ख़. You already own this sound. ü and ö do not exist in your languages — they need daily drills (see Speak → Sound drills).',ex:[['schön','beautiful'],['Küche','kitchen'],['Mädchen','girl'],['Straße','street'],['ich','I (soft ch)'],['Buch','book (rough ch)'],['Bücher','books'],['Ich möchte ein Buch lesen.','I would like to read a book.']]},
+{id:'sounds2',n:'Core consonants & diphthongs',l:'A1',intro:`<ul><li><b>w</b> = v, <b>v</b> = f, <b>z</b> = ts, <b>s</b> before a vowel = z</li><li><b>sp / st</b> at the start of a word = shp / sht</li><li><b>ei</b> = "eye", <b>ie</b> = long "ee", <b>eu</b> = "oy"</li><li>Final <b>b, d, g</b> become p, t, k</li></ul>`,my:'German p, t, k at the start of a word are aspirated, like Hindi/Urdu ph, th, kh. Use that. Use the dental t/d of your languages, not a curled retroflex one.',ex:[['Wasser','water'],['Vater','father'],['Zeit','time'],['Sonne','sun'],['Schule','school'],['Sprache','language'],['Freund','friend'],['Hund','dog (ends in t)'],['Das Wetter in Wien ist heute schön.','The weather in Vienna is nice today.']]},
+{id:'numbers',n:'Numbers, prices & time',l:'A1',intro:`<p>0–12 are irregular; 13–19 add "-zehn". From 21 the units come first: <b>ein-und-zwanzig</b> (one-and-twenty). 30 = dreißig (ß!). Time: <i>halb drei</i> = 2:30.</p>`,my:'Same "units first" idea exists in Hindi/Urdu (ikkees = 21). Use that instinct.',ex:[['eins, zwei, drei, vier, fünf, sechs, sieben, acht, neun, zehn','1–10'],['elf, zwölf, dreizehn, vierzehn, fünfzehn, sechzehn, siebzehn, achtzehn, neunzehn, zwanzig','11–20'],['einundzwanzig, zweiunddreißig, dreiundvierzig, vierundfünfzig','21, 32, 43, 54'],['hundert, zweihundert, tausend, eine Million','100, 200, 1000, 1,000,000'],['Das kostet neunundneunzig Euro fünfzig.','That costs 99.50 euros.'],['Es ist Viertel nach drei.','It is quarter past three.'],['Es ist halb acht.','It is 7:30.']]},
+{id:'greet',n:'Greetings & introducing yourself',l:'A1',intro:`<p>Du = informal (friends, family). Sie = formal (strangers, offices, officials). When in doubt, use Sie.</p>`,my:'Like Hindi/Urdu tum/aap and Telugu nuvvu/meeru — same idea, same instinct.',ex:[['Guten Morgen!','Good morning!'],['Guten Tag, wie geht es Ihnen?','Hello, how are you? (formal)'],['Mir geht es gut, danke.','I am fine, thanks.'],['Ich heiße Ravi und komme aus Indien.','My name is Ravi and I come from India.'],['Ich spreche Telugu, Hindi, Urdu und Englisch.','I speak Telugu, Hindi, Urdu and English.'],['Schön, Sie kennenzulernen.','Nice to meet you.'],['Entschuldigung, können Sie das bitte wiederholen?','Excuse me, can you repeat that?'],['Auf Wiedersehen!','Goodbye!']]},
+{id:'articles',n:'Genders & articles (der/die/das)',l:'A1',intro:`<p>Every noun has a gender. Learn the noun WITH its article. Patterns: <b>-ung, -heit, -keit, -schaft, -tion, -ität → die</b>; <b>-chen, -lein, -ment → das</b>; <b>-er (person), -ismus → der</b>. Plural of die = die.</p>`,my:'Hindi/Urdu also have grammatical gender, so this concept is familiar.',ex:[['der Mann, die Frau, das Kind','the man, woman, child'],['die Zeitung, die Freiheit, die Möglichkeit','-ung, -heit, -keit → die'],['das Mädchen, das Brötchen','-chen → das'],['ein Tisch, eine Lampe, ein Buch','indefinite articles'],['die Kinder, die Frauen, die Tische','plurals']]},
+{id:'verbs',n:'Present tense: sein, haben, regular verbs',l:'A1',intro:`<p>Regular endings: <b>-e, -st, -t, -en, -t, -en</b>. sein: bin, bist, ist, sind, seid, sind. haben: habe, hast, hat, haben, habt, haben. Vowel changers (du/er): sprechen → du sprichst, fahren → er fährt, lesen → du liest.</p>`,my:'Conjugation by person is natural for you (Hindi/Urdu/Telugu verbs also change by person).',ex:[['Ich bin Student.','I am a student.'],['Du hast einen Bruder.','You have a brother.'],['Er spricht sehr gut Deutsch.','He speaks German very well.'],['Sie fährt jeden Tag mit dem Bus.','She takes the bus every day.'],['Wir wohnen in einer großen Stadt.','We live in a big city.']]},
+{id:'wordorder',n:'Word order & questions',l:'A1',intro:`<p><b>The conjugated verb is ALWAYS in position 2</b> in a statement. Yes/no questions: verb first. W-questions: question word, then verb. Order inside the sentence: Time – Manner – Place.</p>`,my:'WARNING: Telugu/Hindi/Urdu put the verb at the END (SOV). In German main clauses the verb is SECOND. Only in subordinate clauses (weil, dass…) does the verb go last. This is your #1 grammar habit to rewire.',ex:[['Heute gehe ich ins Kino.','Today I go to the cinema.'],['Gehst du morgen zur Arbeit?','Are you going to work tomorrow?'],['Wann kommt der Zug?','When does the train come?'],['Ich fahre morgen mit dem Bus in die Stadt.','Time – manner – place.']]},
+{id:'negation',n:'Negation: nicht vs. kein',l:'A1',intro:`<p><b>kein</b> negates nouns with ein/no article: Ich habe kein Auto. <b>nicht</b> negates verbs, adjectives, definite nouns: Ich komme nicht. Das ist nicht gut.</p>`,ex:[['Ich habe kein Auto.','I do not have a car.'],['Ich komme heute nicht.','I am not coming today.'],['Das ist nicht mein Buch.','That is not my book.'],['Wir haben keine Zeit.','We have no time.']]},
+{id:'akk',n:'Accusative case',l:'A1',intro:`<p>Direct object. Only masculine changes: <b>der → den, ein → einen, kein → keinen</b>. Prepositions always with accusative: <b>für, durch, gegen, ohne, um</b>.</p>`,my:'Like the Hindi/Urdu "ko" and Telugu "-ni/-nu" object marking — German shows it on the article.',ex:[['Ich sehe den Mann.','I see the man.'],['Er hat einen Hund.','He has a dog.'],['Das Geschenk ist für meinen Bruder.','The gift is for my brother.'],['Wir gehen ohne dich.','We are going without you.']]},
+{id:'dat',n:'Dative case',l:'A2',intro:`<p>Indirect object. Articles: <b>dem, der, dem, den(+n)</b>. Prepositions always dative: <b>mit, nach, bei, seit, von, zu, aus, gegenüber</b>. Verbs: helfen, gefallen, gehören, danken, antworten.</p>`,ex:[['Ich helfe dem Mann.','I help the man.'],['Er fährt mit dem Bus.','He travels by bus.'],['Das Buch gehört meiner Schwester.','The book belongs to my sister.'],['Nach der Arbeit gehe ich zu meinem Freund.','After work I go to my friend.']]},
+{id:'wechsel',n:'Two-way prepositions (an, auf, in …)',l:'A2',intro:`<p>an, auf, hinter, in, neben, über, unter, vor, zwischen. <b>Wo?</b> (location) → Dativ. <b>Wohin?</b> (movement) → Akkusativ.</p>`,ex:[['Ich gehe in die Küche.','I go into the kitchen. (wohin → Akk)'],['Ich bin in der Küche.','I am in the kitchen. (wo → Dat)'],['Das Buch liegt auf dem Tisch.','The book lies on the table.'],['Ich lege das Buch auf den Tisch.','I put the book on the table.']]},
+{id:'modal',n:'Modal verbs',l:'A2',intro:`<p>können, müssen, wollen, sollen, dürfen, möchten. Modal in position 2, the second verb as an <b>infinitive at the END</b>. ich/er: no ending (ich kann, er kann).</p>`,ex:[['Ich muss heute arbeiten.','I have to work today.'],['Sie kann sehr gut schwimmen.','She can swim very well.'],['Darf ich hier parken?','May I park here?'],['Ich möchte einen Kaffee trinken.','I would like to drink a coffee.']]},
+{id:'separable',n:'Separable verbs',l:'A2',intro:`<p>aufstehen, einkaufen, anrufen… The prefix goes to the END: Ich stehe um 7 Uhr <b>auf</b>. Perfekt: auf<b>ge</b>standen, ein<b>ge</b>kauft.</p>`,ex:[['Ich stehe um sieben Uhr auf.','I get up at seven.'],['Er ruft seine Mutter an.','He calls his mother.'],['Wir kaufen heute im Supermarkt ein.','We shop at the supermarket today.'],['Ich habe gestern eingekauft.','I went shopping yesterday.']]},
+{id:'perfekt',n:'Perfekt (spoken past)',l:'A2',intro:`<p>haben/sein (position 2) + Partizip II (end). Regular: <b>ge-…-t</b> (gemacht). Irregular: <b>ge-…-en</b> (gegessen). <b>sein</b> with movement and change of state: gegangen, gefahren, geworden, geblieben.</p>`,ex:[['Ich habe gestern Pizza gegessen.','I ate pizza yesterday.'],['Wir sind nach Berlin gefahren.','We travelled to Berlin.'],['Hast du schon gefrühstückt?','Have you had breakfast yet?'],['Sie ist früh aufgestanden.','She got up early.']]},
+{id:'praeteritum',n:'Präteritum (written past)',l:'B1',intro:`<p>Used in writing, stories and always for sein, haben, modals: war, hatte, konnte, musste. Regular: stem + <b>-te</b> (sagte). Irregular stems must be learned: ging, kam, sah, fuhr.</p>`,ex:[['Gestern war ich sehr müde.','Yesterday I was very tired.'],['Er hatte keine Zeit.','He had no time.'],['Sie ging nach Hause und kochte das Abendessen.','She went home and cooked dinner.'],['Ich konnte nicht schlafen.','I could not sleep.']]},
+{id:'adjektiv',n:'Adjective endings & comparison',l:'A2',intro:`<p>After <b>der/die/das</b>: -e / -en. After <b>ein</b>: masculine nominative <b>-er</b>, neuter <b>-es</b>. Comparison: schnell – schneller – am schnellsten; irregular: gut – besser – am besten; viel – mehr – am meisten.</p>`,ex:[['der alte Mann','the old man'],['ein alter Mann','an old man'],['eine schöne Stadt','a beautiful city'],['Dieses Auto ist schneller als das andere.','This car is faster than the other.'],['Das ist das beste Essen der Welt.','That is the best food in the world.']]},
+{id:'subordinate',n:'Subordinate clauses (weil, dass, wenn, ob)',l:'A2',intro:`<p><b>weil, dass, wenn, ob, obwohl, damit, als, während, bevor, nachdem</b> send the conjugated verb to the END. If the subordinate clause comes first, the main clause starts with its verb: Wenn ich Zeit habe, <b>rufe</b> ich dich an. Not affected: <b>denn, und, aber, oder, sondern</b>.</p>`,my:'Here your SOV instinct HELPS: verb-final is natural for you. Use it only in subordinate clauses.',ex:[['Ich bleibe zu Hause, weil ich krank bin.','I stay home because I am sick.'],['Ich weiß, dass er morgen kommt.','I know that he is coming tomorrow.'],['Wenn ich Zeit habe, rufe ich dich an.','If I have time, I will call you.'],['Ich frage, ob du mitkommen möchtest.','I am asking whether you would like to come.']]},
+{id:'reflexive',n:'Reflexive verbs',l:'B1',intro:`<p>mich, dich, sich, uns, euch, sich. sich freuen (auf/über), sich interessieren für, sich beeilen, sich erinnern an.</p>`,ex:[['Ich freue mich auf das Wochenende.','I am looking forward to the weekend.'],['Er interessiert sich für Musik.','He is interested in music.'],['Beeil dich!','Hurry up!'],['Ich erinnere mich an meine Kindheit.','I remember my childhood.']]},
+{id:'infzu',n:'Infinitive with zu, um … zu',l:'B1',intro:`<p><b>um … zu</b> = in order to; <b>ohne … zu</b>; <b>statt … zu</b>. Modals and werden take NO zu. Separable verbs: <i>aufzustehen</i>.</p>`,ex:[['Ich lerne Deutsch, um in Deutschland zu arbeiten.','I learn German in order to work in Germany.'],['Es ist wichtig, pünktlich zu sein.','It is important to be on time.'],['Er ging, ohne sich zu verabschieden.','He left without saying goodbye.'],['Ich habe vergessen, dich anzurufen.','I forgot to call you.']]},
+{id:'relative',n:'Relative clauses',l:'B1',intro:`<p>Relative pronoun: gender and number from the noun it refers to, case from its role in the clause. Verb at the end. der/den/dem/dessen · die/die/der/deren · das/das/dem/dessen · die/die/denen/deren.</p>`,ex:[['Der Mann, der dort steht, ist mein Lehrer.','The man who is standing there is my teacher.'],['Das Buch, das ich lese, ist spannend.','The book that I am reading is exciting.'],['Die Frau, der ich helfe, ist nett.','The woman whom I help is nice.'],['Das ist der Kollege, dessen Auto kaputt ist.','That is the colleague whose car is broken.']]},
+{id:'konj2',n:'Konjunktiv II (wishes, polite requests)',l:'B1',intro:`<p>wäre, hätte, würde + infinitive, könnte, müsste, sollte. Polite: <i>Könnten Sie mir helfen?</i> Unreal conditions: <i>Wenn ich reich wäre, würde ich reisen.</i> Past: <i>hätte/wäre + Partizip II</i>.</p>`,ex:[['Wenn ich reich wäre, würde ich viel reisen.','If I were rich I would travel a lot.'],['Könnten Sie mir bitte helfen?','Could you please help me?'],['Ich hätte gern einen Tee.','I would like a tea.'],['Wenn ich mehr Zeit gehabt hätte, wäre ich gekommen.','If I had had more time I would have come.']]},
+{id:'passive',n:'Passive voice',l:'B1',intro:`<p>Vorgangspassiv: <b>werden + Partizip II</b>. Present: wird gebaut. Past: wurde gebaut. Perfekt: ist gebaut worden. Zustandspassiv: <b>sein + Partizip II</b> (result): Die Tür ist geschlossen. Agent: <i>von</i> + Dativ.</p>`,ex:[['Hier wird Deutsch gesprochen.','German is spoken here.'],['Das Haus wurde 1990 gebaut.','The house was built in 1990.'],['Der Brief wird von der Sekretärin geschrieben.','The letter is written by the secretary.'],['Die Tür ist geschlossen.','The door is closed (state).']]},
+{id:'connectors',n:'Connectors & logical linking',l:'B2',intro:`<p>Adverbs that take position 1 and force verb in position 2: <b>deshalb, deswegen, trotzdem, dennoch, außerdem, allerdings, jedoch, folglich</b>. Pairs: <b>sowohl … als auch, entweder … oder, weder … noch, je … desto, nicht nur … sondern auch, zwar … aber</b>.</p>`,ex:[['Es regnet. Trotzdem gehen wir spazieren.','It is raining. Nevertheless we go for a walk.'],['Obwohl er krank war, kam er zur Arbeit.','Although he was sick, he came to work.'],['Je mehr man übt, desto besser wird man.','The more you practise, the better you get.'],['Er spricht nicht nur Englisch, sondern auch Spanisch.','He speaks not only English but also Spanish.']]},
+{id:'genprep',n:'Genitive & genitive prepositions',l:'B2',intro:`<p><b>wegen, trotz, während, statt, innerhalb, außerhalb, aufgrund</b> + Genitiv. Masculine/neuter: des … -(e)s; feminine/plural: der. Colloquially dative is heard, but exams expect genitive.</p>`,ex:[['Wegen des Regens blieben wir zu Hause.','Because of the rain we stayed home.'],['Trotz der Krankheit arbeitete sie weiter.','Despite the illness she kept working.'],['Während des Sommers reisen wir viel.','During the summer we travel a lot.'],['Aufgrund der hohen Kosten wurde das Projekt gestoppt.','Due to the high costs the project was stopped.']]},
+{id:'nominal',n:'Nominal style (formal writing)',l:'B2',intro:`<p>Formal German turns verbs into nouns: weil der Zug Verspätung hatte → <b>wegen der Verspätung des Zuges</b>. Typical endings: <b>-ung, -keit, -heit, -ion</b> (verbessern → die Verbesserung). Prepositions: nach der Ankunft, bei der Entscheidung, infolge, aufgrund.</p>`,ex:[['Nach der Ankunft rufe ich Sie an.','After arrival I will call you.'],['Die Verbesserung der Situation ist notwendig.','The improvement of the situation is necessary.'],['Wegen der Verspätung des Zuges kam er zu spät.','Because of the delay of the train he was late.']]},
+{id:'konj1',n:'Konjunktiv I (reported speech)',l:'B2',intro:`<p>For indirect speech in news and formal texts. er sei, er habe, sie könne, es gebe. If Konjunktiv I looks like the indicative (wir haben), use Konjunktiv II (wir hätten).</p>`,ex:[['Er sagt, er sei krank.','He says he is sick.'],['Sie sagte, sie habe keine Zeit.','She said she had no time.'],['Der Minister erklärte, es gebe keine Alternative.','The minister explained there is no alternative.']]},
+{id:'partizip',n:'Participles as adjectives',l:'B2',intro:`<p>Partizip I (present, ongoing): spielend → das spielende Kind. Partizip II (completed/passive): geschrieben → der geschriebene Brief. <b>zu + Partizip I</b> = must/can be done: die zu lösende Aufgabe.</p>`,ex:[['das spielende Kind','the playing child'],['der geschriebene Brief','the written letter'],['die zu lösende Aufgabe','the task to be solved']]},
+{id:'vocab_daily',n:'Daily-life vocabulary',l:'A1',intro:`<p>Learn in themes: family, food, home, shopping, health, travel. Always with article and plural.</p>`,ex:[['die Schwester, der Bruder, die Eltern','sister, brother, parents'],['der Kühlschrank, der Herd, die Küche','fridge, stove, kitchen'],['Ich möchte ein Brot mit Käse, bitte.','I would like a bread with cheese, please.'],['Wo ist die Apotheke?','Where is the pharmacy?'],['Ich habe Kopfschmerzen und Fieber.','I have a headache and fever.']]},
+{id:'vocab_work',n:'Work & career vocabulary',l:'B1',intro:`<p>die Bewerbung, der Lebenslauf, das Vorstellungsgespräch, der Arbeitsvertrag, die Stelle, kündigen, einstellen, befördern, das Gehalt.</p>`,ex:[['Ich bewerbe mich um eine Stelle als Ingenieur.','I am applying for a position as an engineer.'],['Das Vorstellungsgespräch ist am Montag.','The job interview is on Monday.'],['Ich möchte gern mein Gehalt verhandeln.','I would like to negotiate my salary.'],['Er hat gekündigt.','He has resigned.']]},
+{id:'formal',n:'Formal letters & emails',l:'B1',intro:`<p>Opening: <b>Sehr geehrte Damen und Herren,</b> / <b>Sehr geehrter Herr Müller,</b>. Closing: <b>Mit freundlichen Grüßen</b>. Use Sie. Structure: reason → details → request → thanks.</p>`,ex:[['Sehr geehrte Damen und Herren,','Dear Sir or Madam,'],['Ich schreibe Ihnen, weil ich mich über die Lieferung beschweren möchte.','I am writing because I want to complain about the delivery.'],['Ich bitte Sie, mir den Betrag zu erstatten.','I ask you to refund the amount.'],['Vielen Dank im Voraus. Mit freundlichen Grüßen','Thank you in advance. Kind regards']]},
+{id:'opinion',n:'Giving opinions & discussing (B2 speaking)',l:'B2',intro:`<p>Opinion: Meiner Meinung nach… / Ich bin der Ansicht, dass… Balancing: Einerseits… andererseits… Agreeing: Da stimme ich Ihnen zu. Partly: Da stimme ich Ihnen teilweise zu. Disagreeing politely: Ich sehe das etwas anders. Concluding: Zusammenfassend lässt sich sagen, dass…</p>`,ex:[['Meiner Meinung nach ist Homeoffice sehr praktisch.','In my opinion home office is very practical.'],['Einerseits spart man Zeit, andererseits fehlt der persönliche Kontakt.','On the one hand you save time, on the other hand personal contact is missing.'],['Da stimme ich Ihnen teilweise zu.','I partly agree with you.'],['Zusammenfassend lässt sich sagen, dass beide Seiten Vorteile haben.','In summary, both sides have advantages.']]}
+];
+const topicName=id=>(TOPICS.find(t=>t.id===id)||{n:id==='reading'?'Reading':id==='listening'?'Listening':id}).n;
+
+/* ============ content: questions ============ */
+const QS=[];
+const Q=(t,l,q,o,a,e)=>QS.push({t,l,q,o,a,e});
+const TQ=(t,l,q,ans,e)=>QS.push({t,l,q,ans,e});
+Q('alphabet','A1','How is the German letter "W" pronounced?',['like English w','like English v ("vay")','like "double-u"','like f'],1,'W = "vay": Wasser = VAH-ser.');
+Q('alphabet','A1','"Vater" (father) starts with which sound?',['v','f','w','b'],1,'V is usually "f": Vater = FAH-ter.');
+Q('alphabet','A1','What is the German name of the letter J?',['jay','yot','zhee','dsh'],1,'J = "yot". Ja = "yah".');
+Q('umlaut','A1','How do you make "ö" in "schön"?',['Say "ay" with rounded lips','Say "o" as in "go"','Say "e" as in "bed"','Say "u" as in "put"'],0,'ö = ay with rounded lips.');
+Q('umlaut','A1','The "ch" in "ich" is…',['a soft hiss, tongue high','a hard k','a rough throat sound','sh'],0,'After i/e/ä/ö/ü: soft ich-Laut.');
+Q('umlaut','A1','The "ch" in "Buch" is…',['soft like "ich"','rough, like Urdu خ','like "ch" in chair','like k'],1,'After a/o/u: rough ach-Laut, like خ.');
+Q('umlaut','A1','"ß" sounds like…',['b','ss','sh','z'],1,'ß = sharp ss.');
+Q('sounds2','A1','"Zeit" (time) begins with…',['z as in zoo','ts','s','sh'],1,'z = ts.');
+Q('sounds2','A1','"Sonne" (sun) begins with…',['s as in sun','z as in zoo','sh','ts'],1,'S before a vowel is voiced: ZON-neh.');
+Q('sounds2','A1','"Straße" begins with…',['st','sht','sd','ts'],1,'At the start of a word st = sht.');
+Q('sounds2','A1','"Hund" (dog) ends with the sound…',['d','t','g','n only'],1,'Final d is pronounced t.');
+TQ('numbers','A1','Write 21 in German (one word):',['einundzwanzig'],'Units first: ein-und-zwanzig.');
+Q('numbers','A1','What is "dreißig"?',['13','30','3','300'],1,'dreißig = 30; dreizehn = 13.');
+Q('numbers','A1','"Es ist halb drei" means…',['2:30','3:30','2:50','3:15'],0,'halb drei = half way to three = 2:30.');
+Q('greet','A1','Formal "How are you?"',['Wie geht es Ihnen?','Wie geht\'s dir?','Wie heißt du?','Woher kommst du?'],0,'Ihnen = formal.');
+Q('greet','A1','Which phrase is only said at bedtime / when leaving at night?',['Guten Tag','Gute Nacht','Guten Morgen','Hallo'],1,'Gute Nacht = good night.');
+TQ('greet','A1','Complete: Ich ___ aus Indien. (kommen)',['komme'],'ich → komme.');
+Q('articles','A1','___ Zeitung (newspaper): words ending in -ung are…',['der','die','das','ein'],1,'-ung → die.');
+Q('articles','A1','Words ending in -chen (Mädchen) are…',['der','die','das','always plural'],2,'-chen → das.');
+Q('articles','A1','Plural of "das Kind":',['die Kinde','die Kinder','die Kinds','die Kindern'],1,'die Kinder.');
+Q('verbs','A1','Du ___ gut Deutsch. (sprechen)',['sprechst','sprichst','sprecht','spreche'],1,'e → i: du sprichst.');
+TQ('verbs','A1','Wir ___ Studenten. (sein)',['sind'],'wir sind.');
+Q('verbs','A1','Er ___ nach Berlin. (fahren)',['fahrt','fährt','fahre','fahren'],1,'a → ä: er fährt.');
+Q('wordorder','A1','Choose the correct sentence.',['Heute ich gehe ins Kino.','Heute gehe ich ins Kino.','Ich heute gehe ins Kino.','Heute ins Kino gehe ich.'],1,'Verb is in position 2.');
+Q('wordorder','A1','Where does the verb go in a yes/no question?',['Position 2','Position 1','At the end','Anywhere'],1,'Gehst du morgen? Verb first.');
+Q('wordorder','A2','Time – Manner – Place. Choose:',['Ich fahre mit dem Bus morgen in die Stadt.','Ich fahre morgen mit dem Bus in die Stadt.','Ich fahre in die Stadt morgen mit dem Bus.','Morgen ich fahre mit dem Bus in die Stadt.'],1,'morgen (time) – mit dem Bus (manner) – in die Stadt (place).');
+Q('negation','A1','Ich habe ___ Auto.',['nicht','kein','keine','nein'],1,'kein negates a noun with ein/no article; Auto is neuter → kein.');
+Q('negation','A1','Ich komme ___ aus Pakistan.',['kein','nicht','keine','nie'],1,'nicht negates the verb phrase.');
+Q('negation','A1','Das ist ___ Tisch, das ist ein Stuhl.',['kein','keine','nicht','nein'],0,'Tisch is masculine: kein (nominative).');
+Q('akk','A1','Ich sehe ___ Mann. (der Mann)',['der','den','dem','des'],1,'Accusative masculine: den.');
+Q('akk','A1','Ich habe ___ Hund.',['ein','einen','einem','eines'],1,'einen Hund.');
+Q('akk','A2','Which preposition always takes the accusative?',['mit','für','von','bei'],1,'für, durch, gegen, ohne, um.');
+Q('dat','A2','Ich helfe ___ Frau. (die Frau)',['die','der','den','dem'],1,'helfen + Dativ: der Frau.');
+Q('dat','A2','Er fährt mit ___ Bus. (der Bus)',['der','den','dem','des'],2,'mit + Dativ: dem Bus.');
+Q('dat','A2','Which verb takes the dative?',['sehen','helfen','kaufen','suchen'],1,'helfen, gefallen, gehören, danken.');
+Q('wechsel','A2','Ich gehe in ___ Küche. (die)',['die','der','dem','den'],0,'wohin? → Akkusativ: in die Küche.');
+Q('wechsel','A2','Das Buch liegt auf ___ Tisch.',['den','dem','der','das'],1,'wo? → Dativ: auf dem Tisch.');
+Q('wechsel','A2','Ich hänge das Bild an ___ Wand. (die)',['der','die','dem','den'],1,'wohin? → Akkusativ: an die Wand.');
+Q('modal','A2','Ich ___ heute arbeiten. (müssen)',['muss','musst','müssen','müsse'],0,'ich muss.');
+Q('modal','A2','Sie (she) ___ gut schwimmen. (können)',['kann','kannst','können','könnt'],0,'sie kann.');
+Q('modal','A2','Choose the correct sentence.',['Er will morgen kommen.','Er will kommen morgen.','Er kommen will morgen.','Er will morgen kommt.'],0,'Modal in position 2, infinitive at the end.');
+Q('separable','A2','Choose the correct sentence.',['Ich aufstehe um 7 Uhr.','Ich stehe um 7 Uhr auf.','Ich stehe auf um 7 Uhr.','Ich stehe um 7 Uhr.'],1,'The prefix goes to the end.');
+Q('separable','A2','Perfekt of "einkaufen": Ich habe ___.',['eingekauft','geeinkauft','einkaufen','einkauft'],0,'ge goes between prefix and stem.');
+Q('separable','A2','Which verb is separable?',['verstehen','anrufen','bekommen','erklären'],1,'ver-, be-, er- are inseparable.');
+Q('perfekt','A2','Ich ___ nach Hause gegangen.',['habe','bin','war','werde'],1,'Movement → sein.');
+Q('perfekt','A2','Partizip II of "machen":',['gemacht','gemachen','gemachte','macht'],0,'ge-…-t.');
+Q('perfekt','A2','Wir ___ gestern Pizza gegessen.',['sind','haben','waren','werden'],1,'essen → haben.');
+Q('praeteritum','B1','Gestern ___ ich krank. (sein)',['bin','war','wäre','bist'],1,'ich war.');
+Q('praeteritum','B1','Er ___ nach Hause. (gehen, Präteritum)',['geht','ging','gegangen','gehte'],1,'gehen → ging.');
+Q('praeteritum','B1','Präteritum of "haben" (ich):',['habte','hatte','hätte','gehabt'],1,'ich hatte.');
+Q('adjektiv','A2','ein ___ Mann (alt), nominative',['alte','alter','altem','alten'],1,'ein + masculine nominative: -er.');
+Q('adjektiv','A2','der ___ Mann (alt)',['alt','alter','alte','alten'],2,'der + nominative: -e.');
+Q('adjektiv','A2','Comparative of "gut":',['guter','besser','mehr gut','bester'],1,'gut – besser – am besten.');
+Q('subordinate','A2','Choose the correct sentence.',['Ich bleibe zu Hause, weil ich bin krank.','Ich bleibe zu Hause, weil ich krank bin.','Ich bleibe zu Hause, weil bin ich krank.','Ich bleibe zu Hause, weil krank ich bin.'],1,'weil → verb at the end.');
+Q('subordinate','B1','Which conjunction does NOT send the verb to the end?',['weil','dass','denn','obwohl'],2,'denn is a coordinating conjunction.');
+Q('subordinate','A2','Wenn ich Zeit ___, rufe ich dich an. (haben)',['habe','hat','haben','hätte'],0,'Verb at the end; main clause follows with verb first.');
+Q('reflexive','B1','Ich freue ___ auf das Wochenende.',['mich','mir','sich','dich'],0,'ich → mich.');
+Q('reflexive','B1','Er interessiert ___ für Musik.',['mich','sich','ihn','ihm'],1,'er → sich.');
+Q('reflexive','B1','Du musst ___ beeilen.',['dich','dir','sich','mich'],0,'du → dich.');
+Q('infzu','B1','Ich lerne Deutsch, ___ in Deutschland zu arbeiten.',['um','damit','weil','dass'],0,'um … zu = in order to.');
+Q('infzu','B1','Es ist wichtig, pünktlich ___ sein.',['zu','um zu','(no word)','dass'],0,'Infinitive with zu.');
+Q('infzu','B1','Which verb needs NO "zu" before the infinitive?',['versuchen','können','vergessen','anfangen'],1,'Modal verbs take a bare infinitive.');
+Q('relative','B1','Der Mann, ___ dort steht, ist mein Lehrer.',['der','den','dem','das'],0,'Subject of the relative clause: der.');
+Q('relative','B1','Das Buch, ___ ich lese, ist spannend.',['das','dem','der','den'],0,'Object, neuter: das.');
+Q('relative','B1','Die Frau, ___ ich helfe, ist nett.',['die','der','den','das'],1,'helfen + Dativ, feminine: der.');
+Q('konj2','B1','Wenn ich reich ___, würde ich reisen. (sein)',['wäre','war','bin','würde'],0,'Konjunktiv II of sein: wäre.');
+Q('konj2','B1','Polite request: ___ Sie mir bitte helfen?',['Können','Könnten','Kann','Konnten'],1,'Könnten = polite.');
+Q('konj2','B2','Wenn ich mehr Zeit gehabt ___, wäre ich gekommen.',['habe','hätte','hatte','würde'],1,'Past unreal: hätte + Partizip II.');
+Q('passive','B1','Das Haus ___ 1990 gebaut.',['wurde','wird','wäre','hat'],0,'Past passive: wurde.');
+Q('passive','B1','Hier ___ Deutsch gesprochen.',['wird','werden','ist','hat'],0,'Singular subject (Deutsch): wird.');
+Q('passive','B2','Zustandspassiv: Die Tür ___ geschlossen.',['wird','ist','wurde','hat'],1,'sein + Partizip II = state.');
+Q('connectors','B2','Es regnet. ___ gehen wir spazieren.',['Obwohl','Trotzdem','Weil','Dass'],1,'Trotzdem + verb in position 2.');
+Q('connectors','B2','___ er krank war, kam er zur Arbeit.',['Trotzdem','Obwohl','Deshalb','Außerdem'],1,'Obwohl = subordinating, verb at the end.');
+Q('connectors','B2','___ mehr man übt, ___ besser wird man.',['Je … desto','Weder … noch','Entweder … oder','Sowohl … als auch'],0,'je … desto = the more … the more.');
+Q('genprep','B2','Wegen ___ Regens blieben wir zu Hause. (der Regen)',['dem','den','des','der'],2,'wegen + Genitiv: des Regens.');
+Q('genprep','B2','Trotz ___ Krankheit arbeitete sie. (die Krankheit)',['der','die','dem','den'],0,'Feminine genitive: der.');
+Q('genprep','B2','Während ___ Sommers reisen wir. (der Sommer)',['des','dem','der','den'],0,'des Sommers.');
+Q('nominal','B2','Nominal style for "weil der Zug Verspätung hatte":',['Wegen der Verspätung des Zuges','Wegen der Zug Verspätung','Trotz der Verspätung','Obwohl Verspätung'],0,'wegen + Genitiv.');
+Q('nominal','B2','"Nach der Ankunft" means…',['Before arrival','After arrival','During arrival','Instead of arrival'],1,'nach = after.');
+Q('nominal','B2','Noun from "verbessern":',['die Verbesserung','der Verbesser','das Verbessern-ig','die Verbessern'],0,'-ung nouns are feminine.');
+Q('konj1','B2','Er sagt, er ___ krank. (indirect speech)',['ist','sei','war','wäre immer'],1,'Konjunktiv I: sei.');
+Q('konj1','B2','Sie sagte, sie ___ keine Zeit. (haben)',['hat','habe','hatte','hätte'],1,'sie habe.');
+Q('konj1','B2','Konjunktiv I is mainly used for…',['wishes','reported speech','polite requests','past events'],1,'Indirect speech in news and formal texts.');
+Q('partizip','B2','das ___ Kind (spielen, ongoing)',['gespielte','spielende','spielte','spielen'],1,'Partizip I + ending.');
+Q('partizip','B2','der ___ Brief (schreiben, completed)',['schreibende','geschriebene','schrieb','schreiben'],1,'Partizip II + ending.');
+Q('partizip','B2','"die zu lösende Aufgabe" =',['the task that has to be solved','the task that was solved','the solving task','the unsolvable task'],0,'zu + Partizip I = must be done.');
+Q('vocab_daily','A1','"der Kühlschrank" is a…',['fridge','sofa','stove','cupboard'],0,'Kühlschrank = fridge.');
+Q('vocab_daily','A1','"die Schwester" is…',['sister','mother','aunt','daughter'],0,'die Schwester = sister.');
+Q('vocab_daily','A2','Wo kauft man Medikamente?',['in der Bäckerei','in der Apotheke','im Reisebüro','in der Bibliothek'],1,'Apotheke = pharmacy.');
+Q('vocab_work','B1','"die Bewerbung" means…',['application','meeting','salary','contract'],0,'Bewerbung = job application.');
+Q('vocab_work','B2','"das Vorstellungsgespräch" is a…',['job interview','work contract','holiday','pay slip'],0,'Vorstellungsgespräch = job interview.');
+Q('vocab_work','B2','"kündigen" means…',['to apply','to resign / terminate','to hire','to promote'],1,'kündigen = give notice.');
+Q('formal','B1','Formal letter opening:',['Hallo Herr Müller,','Sehr geehrter Herr Müller,','Lieber Herr Müller,','Hi Herr Müller,'],1,'Sehr geehrter Herr …');
+Q('formal','B1','Formal closing:',['Mit freundlichen Grüßen','Tschüss','Bis bald','Liebe Grüße'],0,'Mit freundlichen Grüßen.');
+Q('formal','B2','Which sentence suits a formal complaint?',['Ich schreibe Ihnen, weil ich mich über die Lieferung beschweren möchte.','Ich will mich beschweren.','Hey, das war schlecht.','Ich bin nicht zufrieden, du.'],0,'Formal register with Sie and full structure.');
+Q('opinion','B2','Which phrase introduces your opinion?',['Meiner Meinung nach …','Gute Nacht …','Es tut mir leid …','Auf Wiedersehen …'],0,'Meiner Meinung nach = in my opinion.');
+Q('opinion','B2','"Einerseits … andererseits" is used to…',['show two sides','apologise','count','ask a question'],0,'On the one hand … on the other hand.');
+Q('opinion','B2','Which expresses PARTIAL agreement?',['Da stimme ich Ihnen teilweise zu.','Auf keinen Fall!','Genau so ist es.','Das ist falsch.'],0,'teilweise = partly.');
+{const c={};QS.forEach(q=>{c[q.t]=(c[q.t]||0)+1;q.id=q.t+'_'+c[q.t];});}
+
+/* reading / listening / writing / speaking */
+const READ=[
+{l:'A2',title:'Lena in Köln',text:'Lena wohnt seit zwei Jahren in Köln. Sie arbeitet in einer Bäckerei und beginnt jeden Tag um fünf Uhr. Am Nachmittag geht sie oft mit ihrer Freundin ins Café. Am Wochenende besucht sie manchmal ihre Eltern, die auf dem Land wohnen.',qs:[['Wo wohnt Lena?',['in Köln','auf dem Land','in Berlin'],0],['Wann beginnt sie mit der Arbeit?',['um fünf Uhr','um sieben Uhr','am Nachmittag'],0],['Was macht Lena am Wochenende manchmal?',['Sie besucht ihre Eltern.','Sie arbeitet im Café.','Sie fährt nach Berlin.'],0]]},
+{l:'B1',title:'Fahrradwege',text:'Viele Städte haben in den letzten Jahren neue Fahrradwege gebaut. Die Stadtverwaltung will damit den Autoverkehr verringern und die Luft verbessern. Allerdings kritisieren einige Geschäftsinhaber, dass dadurch Parkplätze verloren gehen und weniger Kunden kommen. Trotzdem steigt die Zahl der Radfahrer weiter.',qs:[['Was ist das Ziel der Stadtverwaltung?',['weniger Autoverkehr und bessere Luft','mehr Parkplätze','mehr Geschäfte'],0],['Was kritisieren einige Geschäftsinhaber?',['Es gibt weniger Parkplätze.','Die Fahrradwege sind zu schmal.','Die Luft ist schlecht.'],0],['Wie entwickelt sich die Zahl der Radfahrer?',['Sie steigt.','Sie sinkt.','Sie bleibt gleich.'],0]]},
+{l:'B2',title:'Digitalisierung der Arbeit',text:'Die Digitalisierung verändert die Arbeitswelt grundlegend. Während repetitive Tätigkeiten zunehmend automatisiert werden, steigt die Nachfrage nach Fachkräften, die komplexe Probleme lösen und kreativ denken können. Bildungsexperten fordern daher, dass Schulen und Hochschulen stärker auf lebenslanges Lernen vorbereiten. Kritiker warnen jedoch, dass ohne gezielte Weiterbildung viele Beschäftigte den Anschluss verlieren könnten.',qs:[['Was wird zunehmend automatisiert?',['repetitive Tätigkeiten','kreative Berufe','Bildungsangebote'],0],['Was fordern Bildungsexperten?',['Vorbereitung auf lebenslanges Lernen','weniger Hochschulen','mehr Routinearbeit'],0],['Wovor warnen Kritiker?',['Viele Beschäftigte könnten den Anschluss verlieren.','Es gibt zu viele Fachkräfte.','Die Schulen sind zu teuer.'],0]]}
+];
+const LISTEN=[
+{l:'A2',title:'Zahnarzt-Ansage',text:'Guten Tag, hier ist die Zahnarztpraxis Doktor Weber. Ihr Termin ist am Dienstag, den zwölften Mai, um halb elf. Bitte bringen Sie Ihre Versichertenkarte mit. Wenn Sie nicht kommen können, rufen Sie uns bitte bis Montag an.',qs:[['Wann ist der Termin?',['Dienstag um 10:30','Montag um 11:00','Dienstag um 11:30'],0],['Was soll man mitbringen?',['die Versichertenkarte','Geld','eine Brille'],0],['Bis wann muss man absagen?',['bis Montag','bis Dienstag','bis Freitag'],0]]},
+{l:'B1',title:'Bahnhofsdurchsage',text:'Achtung auf Gleis drei: Der ICE nach München hat voraussichtlich zwanzig Minuten Verspätung. Grund dafür ist eine Signalstörung. Reisende nach Augsburg nutzen bitte den Regionalexpress auf Gleis sieben, der in zehn Minuten abfährt.',qs:[['Wie viel Verspätung hat der ICE?',['zwanzig Minuten','zehn Minuten','eine Stunde'],0],['Was ist der Grund?',['eine Signalstörung','schlechtes Wetter','ein Unfall'],0],['Was sollen Reisende nach Augsburg tun?',['den Regionalexpress auf Gleis sieben nehmen','auf Gleis drei warten','ein Taxi nehmen'],0]]},
+{l:'B2',title:'Radiobeitrag Homeoffice',text:'Immer mehr Unternehmen bieten ihren Mitarbeitern die Möglichkeit, im Homeoffice zu arbeiten. Eine aktuelle Studie zeigt, dass die Produktivität dadurch oft steigt, allerdings fühlen sich viele Beschäftigte isoliert. Experten empfehlen deshalb eine Mischung aus Büro- und Heimarbeit, damit der persönliche Kontakt nicht verloren geht.',qs:[['Was zeigt die Studie?',['Die Produktivität steigt oft.','Die Produktivität sinkt immer.','Es gibt keinen Unterschied.'],0],['Welches Problem nennen viele Beschäftigte?',['Isolation','Lärm','hohe Kosten'],0],['Was empfehlen die Experten?',['eine Mischung aus Büro und Homeoffice','nur Büroarbeit','nur Homeoffice'],0]]}
+];
+const WRITE=[
+{l:'A2',title:'Einladung an einen Freund',task:'Schreiben Sie eine E-Mail an einen Freund (ca. 40–60 Wörter): Laden Sie ihn zu Ihrer Geburtstagsfeier ein. Nennen Sie Datum, Ort und was er mitbringen soll.',min:40,req:[{n:'Greeting (Hallo / Liebe / Lieber)',re:/\b(Hallo|Liebe|Lieber)\b/i},{n:'Closing (Grüße / Bis bald / Tschüss)',re:/(Grüße|Bis bald|Tschüss)/i},{n:'Invitation (einladen / Feier / Party)',re:/(einladen|Einladung|Feier|Party)/i}]},
+{l:'B1',title:'Urlaubsbericht',task:'Schreiben Sie an einen Freund (ca. 80–100 Wörter) über Ihren Urlaub: Wo waren Sie? Was haben Sie gemacht? Wie war das Wetter? Benutzen Sie das Perfekt.',min:80,req:[{n:'Greeting',re:/\b(Hallo|Liebe|Lieber)\b/i},{n:'Closing',re:/(Grüße|Bis bald|Tschüss)/i},{n:'Perfekt (haben/sein + Partizip II)',re:/\b(habe|haben|hast|hat|bin|sind|ist|waren?)\b[^.!?]*\bge\w+(t|en)\b/i},{n:'Weather (Wetter/Sonne/Regen)',re:/(Wetter|Sonne|Regen|warm|kalt)/i}]},
+{l:'B2',title:'Formelle Beschwerde',task:'Beschweren Sie sich schriftlich (ca. 120–150 Wörter) bei einem Online-Shop: Die bestellte Ware kam beschädigt an. Beschreiben Sie das Problem und sagen Sie, was Sie erwarten.',min:120,req:[{n:'Formal opening (Sehr geehrte …)',re:/Sehr geehrte/i},{n:'Formal closing (Mit freundlichen Grüßen)',re:/Mit freundlichen Gr(ü|ue)ßen/i},{n:'Sie / Ihnen (formal address)',re:/\b(Sie|Ihnen|Ihre)\b/},{n:'Request (bitte / erwarte / Erstattung / Ersatz)',re:/(bitte|erwarte|Erstattung|Ersatz|erstatten)/i}]},
+{l:'B2',title:'Forumsbeitrag: Programmieren in der Grundschule',task:'Forum: „Sollten Kinder schon in der Grundschule Programmieren lernen?" Schreiben Sie Ihre Meinung (ca. 150 Wörter). Nennen Sie Vor- und Nachteile und begründen Sie Ihre Meinung.',min:150,req:[{n:'Own opinion (Meiner Meinung nach / Ich finde / Ich bin der Ansicht)',re:/(Meiner Meinung nach|Ich finde|Ich bin der Ansicht|meiner Ansicht nach)/i},{n:'Pros and cons (Vorteil / Nachteil / einerseits / andererseits)',re:/(Vorteil|Nachteil|einerseits|andererseits)/i},{n:'Conclusion (Zusammenfassend / Fazit / Insgesamt / Abschließend)',re:/(Zusammenfassend|Fazit|Insgesamt|Abschließend|Zum Schluss)/i}]}
+];
+const CONN=['weil','dass','obwohl','trotzdem','deshalb','deswegen','außerdem','jedoch','denn','wenn','während','damit','einerseits','andererseits','dennoch','zwar','aber','sondern','falls','nachdem','bevor','sodass','allerdings','schließlich','daher','also','sowohl','weder','entweder'];
+const SPEAKPOOL=[
+['Ich spreche Telugu, Hindi, Urdu und Englisch.','I speak Telugu, Hindi, Urdu and English.','A1'],
+['Wie viel kostet das, bitte?','How much does that cost, please?','A1'],
+['Ich möchte einen Kaffee mit Milch, bitte.','I would like a coffee with milk, please.','A1'],
+['Wo ist der Bahnhof?','Where is the train station?','A1'],
+['Ich habe gestern einen langen Spaziergang gemacht.','I took a long walk yesterday.','A2'],
+['Ich lerne Deutsch, weil ich in Deutschland arbeiten möchte.','I learn German because I want to work in Germany.','A2'],
+['Könnten Sie mir bitte den Weg zur Apotheke erklären?','Could you please explain the way to the pharmacy?','B1'],
+['Ich würde gern wissen, ob Sie mir bei diesem Problem helfen könnten.','I would like to know whether you could help me with this problem.','B1'],
+['Obwohl es schwierig ist, macht mir das Lernen großen Spaß.','Although it is difficult, learning is great fun.','B2'],
+['Wenn ich mehr Zeit hätte, würde ich öfter ins Ausland reisen.','If I had more time I would travel abroad more often.','B2'],
+['Die Entscheidung muss gründlich überlegt werden.','The decision must be thought through carefully.','B2'],
+['Einerseits spart man Zeit, andererseits fehlt der persönliche Kontakt.','On the one hand you save time, on the other contact is missing.','B2']
+];
+const MONO=['Beschreiben Sie Ihre Heimatstadt und vergleichen Sie sie mit einer deutschen Stadt.','Was sind die Vor- und Nachteile von Homeoffice?','Soll Deutsch an allen Schulen Pflichtfach sein? Begründen Sie Ihre Meinung.','Erzählen Sie von einer wichtigen Erfahrung in Ihrem Leben.','Wie wichtig sind soziale Medien für junge Menschen? Nennen Sie Argumente dafür und dagegen.'];
+
+/* ============ teacher: voice + avatar ============ */
+let voices=[],token=0,mouthTimer=null;
+const loadVoices=()=>{voices=speechSynthesis.getVoices();};
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+function pickVoice(lang){if(lang==='de'){const p=voices.find(v=>v.name===S.settings.voice);if(p)return p;return voices.find(v=>v.lang==='de-DE')||voices.find(v=>/^de/i.test(v.lang));}return voices.find(v=>v.lang==='en-GB')||voices.find(v=>/^en/i.test(v.lang));}
+const MOUTH={smile:'M82 138 Q100 152 118 138',firm:'M86 143 L114 143',think:'M88 144 Q100 140 112 146'};
+let mood='smile';
+function setMouthClosed(){const m=$('#mouth');m.setAttribute('d',MOUTH[mood]);m.setAttribute('fill','none');}
+function setMood(x){mood=x==='firm'?'firm':x==='think'?'think':'smile';const bl=$('#bl'),br=$('#br');if(mood==='firm'){bl.setAttribute('y1','78');bl.setAttribute('y2','86');br.setAttribute('y1','86');br.setAttribute('y2','78');}else{bl.setAttribute('y1','82');bl.setAttribute('y2','80');br.setAttribute('y1','80');br.setAttribute('y2','82');}setMouthClosed();}
+function startMouth(){if(mouthTimer)return;mouthTimer=setInterval(()=>{const o=6+Math.random()*22,m=$('#mouth');m.setAttribute('d',`M84 136 Q100 ${136+o} 116 136 Q100 ${138+o/4} 84 136Z`);m.setAttribute('fill','#7a2d2d');},120);}
+function stopMouth(){clearInterval(mouthTimer);mouthTimer=null;setMouthClosed();}
+function say(text,lang='de',opts={}){return new Promise(res=>{if(!('speechSynthesis' in window)||!text){res();return;}const u=new SpeechSynthesisUtterance(text);u.lang=lang==='de'?'de-DE':'en-GB';const v=pickVoice(lang);if(v)u.voice=v;u.rate=opts.rate??(lang==='de'?S.settings.rate:1);u.pitch=S.settings.pitch;u.onstart=startMouth;u.onend=()=>{stopMouth();res();};u.onerror=()=>{stopMouth();res();};speechSynthesis.speak(u);});}
+function sayNow(text,opts){token++;try{speechSynthesis.cancel();}catch(e){}return say(text,'de',opts);}
+async function talk(parts,m){const my=++token;try{speechSynthesis.cancel();}catch(e){}$('#bubble').textContent=parts.map(p=>p.t).join('\n');setMood(m||'smile');for(const p of parts){if(my!==token)return;if(p.l==='en'&&!S.settings.guidance)continue;await say(p.t,p.l,p.rate);}}
+const en=t=>({l:'en',t}),de=t=>({l:'de',t});
+$('#stopTalk').onclick=()=>{token++;try{speechSynthesis.cancel();}catch(e){}stopMouth();};
+const PRAISE=[['Sehr gut!','Very good!'],['Richtig!','Correct!'],['Genau so!','Exactly!'],['Ausgezeichnet!','Excellent!']];
+const FIRM=[['Nein. Noch einmal.','No. Once more.'],['Falsch. Konzentrieren Sie sich.','Wrong. Concentrate.'],['Nicht ganz. Wiederholen wir das.','Not quite. We repeat this.']];
+
+/* ============ speech recognition ============ */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function setMic(on){const m=$('#mic');m.className=on?'on':'';m.textContent=on?'🎤 listening…':'🎤 idle';}
+function errMsg(e){const c=e&&e.message;return ({nosr:'Speech recognition is not available. Open this app in Chrome or Edge.','not-allowed':'Microphone is blocked. Click the lock icon in the address bar and allow the microphone, then try again.','service-not-allowed':'Microphone is blocked by the browser. Allow it in site settings.','no-speech':'I heard nothing. Speak louder, closer to the microphone, right after pressing the button.','network':'Speech recognition in Chrome needs internet (audio is processed online). Check your connection.','audio-capture':'No microphone found.'})[c]||('Could not listen ('+c+').');}
+function listenOnce(){return new Promise((res,rej)=>{if(!SR){rej(new Error('nosr'));return;}try{speechSynthesis.cancel();}catch(e){}stopMouth();const r=new SR();r.lang='de-DE';r.interimResults=false;r.maxAlternatives=5;let done=false;r.onresult=e=>{done=true;res([...e.results[0]].map(a=>({t:a.transcript,c:a.confidence})));};r.onerror=e=>{if(!done){done=true;rej(new Error(e.error));}};r.onend=()=>{setMic(false);if(!done){done=true;res([]);}};setMic(true);try{r.start();}catch(e){setMic(false);rej(e);}});}
+function listenLong(onUpdate){if(!SR)throw new Error('nosr');const r=new SR();r.lang='de-DE';r.continuous=true;r.interimResults=true;let fin='',want=true;r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t+' ';else it+=t;}onUpdate(fin,it);};r.onerror=()=>{};r.onend=()=>{if(want){try{r.start();}catch(e){}}else setMic(false);};setMic(true);r.start();return{stop(){want=false;try{r.stop();}catch(e){}setMic(false);return fin;},text:()=>fin};}
+function compare(target,heard){const disp=target.split(/\s+/).filter(w=>norm(w));const tw=disp.map(norm);const hw=norm(heard).split(' ').filter(Boolean);const marks=tw.map(w=>{let best=1;for(const h of hw){const d=lev(w,h)/Math.max(w.length,h.length);if(d<best)best=d;}return best===0?2:best<=0.34?1:0;});const score=marks.reduce((a,m)=>a+(m===2?1:m===1?.5:0),0)/(tw.length||1);return{disp,tw,marks,score,heard};}
+function recordSpeech(r){r.tw.forEach((w,i)=>{SOUNDS.forEach(s=>{if(s.re.test(w)){const o=S.sounds[s.id]||{h:0,m:0};if(r.marks[i]===2)o.h++;else o.m++;S.sounds[s.id]=o;}});});bumpSkill('speak',r.score);S.xp+=Math.round(r.score*5);touch();save();}
+async function speakCheck(target,out,quiet){out.replaceChildren(el('span',{class:'muted'},'🎤 Listening… speak now'));let alts;try{alts=await listenOnce();}catch(e){out.replaceChildren(el('span',{class:'warn'},errMsg(e)));return null;}
+if(!alts.length||!alts[0].t){out.replaceChildren(el('span',{class:'warn'},'Nothing recognised. Try again.'));return null;}
+let best=null;alts.forEach(a=>{const c=compare(target,a.t);c.conf=a.c;if(!best||c.score>best.score)best=c;});
+recordSpeech(best);
+const words=el('div',{},best.disp.map((w,i)=>el('span',{class:'w s'+best.marks[i]},w)));
+const miss=[...new Set(best.disp.filter((w,i)=>best.marks[i]<2).flatMap(w=>SOUNDS.filter(s=>s.re.test(norm(w))).map(s=>s)))].slice(0,2);
+out.replaceChildren(words,el('div',{class:'muted'},`Heard: "${best.heard}" · score ${pct(best.score)}%`+(best.conf?` · confidence ${pct(best.conf)}%`:'')),...miss.map(s=>el('div',{class:'fb'},el('b',{},`Fix: ${s.n}. `),s.tip)),el('div',{class:'muted'},'Green = clear · yellow = close · red = not recognised. The recogniser is lenient, so also compare yourself with the native voice.'));
+if(!quiet){if(best.score>=0.85){const p=rnd(PRAISE);talk([de(p[0]),en(p[1])],'smile');}else{talk([en(best.score>=0.5?'Close. Listen again and fix the red and yellow words.':'Not clear. Listen carefully, then repeat slowly.')],'firm');}}
+return best;}
+function speakRow(d,e){const out=el('div',{class:'res'});return el('div',{class:'row'},el('div',{},el('div',{class:'de'},d),e?el('div',{class:'muted'},e):null),el('div',{},btn('🔊',()=>sayNow(d),'Listen'),btn('🐢',()=>sayNow(d,{rate:0.5}),'Slow'),btn('🎤',()=>speakCheck(d,out),'Speak')),out);}
+
+/* ============ adaptive engine ============ */
+function upd(t,ok){const m=mast(t);S.mastery[t]=ok?m+(1-m)*0.22:m*0.7;}
+function recordQ(q,ok){const o=S.q[q.id]||{n:0,w:0};o.n++;if(!ok)o.w++;o.ok=ok;o.last=Date.now();S.q[q.id]=o;if(q.t==='reading')bumpSkill('read',ok?1:0);else if(q.t==='listening')bumpSkill('listen',ok?1:0);else upd(q.t,ok);S.xp+=ok?10:2;touch();save();}
+const levelAvg=l=>{const ts=TOPICS.filter(t=>t.l===l);return ts.reduce((a,t)=>a+mast(t.id),0)/ts.length;};
+function curLevel(){for(const l of LV)if(levelAvg(l)<0.7)return l;return 'B2';}
+function pickQs(n,{topics,levels,cap}={}){const c=cap??(li(curLevel())+(levelAvg(curLevel())>0.45?1:0));let pool=QS.filter(q=>li(q.l)<=c&&(!topics||topics.includes(q.t))&&(!levels||levels.includes(q.l)));const out=[];while(out.length<n&&pool.length){const ws=pool.map(q=>{let w=Math.pow(1.15-mast(q.t),2)+0.02;const st=S.q[q.id];if(st)w*=st.ok?0.35:2.5;return w;});let r=Math.random()*ws.reduce((a,b)=>a+b,0),i=0;for(;i<ws.length-1;i++){r-=ws[i];if(r<=0)break;}out.push(pool.splice(i,1)[0]);}return out;}
+function weakSounds(){const a=Object.entries(S.sounds).filter(([k,v])=>v.m+v.h>=3).map(([k,v])=>({s:SOUNDS.find(x=>x.id===k),r:v.m/(v.m+v.h)})).filter(x=>x.r>0.25).sort((a,b)=>b.r-a.r);return a.slice(0,4);}
+function plan(){const lvl=curLevel(),cap=li(lvl);const cand=TOPICS.filter(t=>li(t.l)<=cap).sort((a,b)=>mast(a.id)-mast(b.id));return{lvl,weak:cand.slice(0,3),next:TOPICS.find(t=>mast(t.id)<0.5&&li(t.l)<=cap)||cand[0],sounds:weakSounds()};}
+
+/* ============ quiz engine ============ */
+function quiz(qs,{title='Practice',inMock=false}={}){return new Promise(resolve=>{let i=0,correct=0;const byTopic={};const plays={};const box=el('div',{class:'card'});view(el('div',{},el('h2',{},title),box));
+function next(){if(i>=qs.length){resolve({correct,total:qs.length,byTopic});return;}const q=qs[i];box.replaceChildren();box.append(el('div',{class:'muted'},`Question ${i+1} / ${qs.length}`),el('span',{class:'tag'},q.l),el('span',{class:'tag'},topicName(q.t)));
+if(q.ctx)box.append(el('div',{class:'pass',style:'margin:10px 0'},q.ctx));
+if(q.audio){const pb=el('button',{class:'b'},'▶ Play audio');const cnt=()=>2-(plays[q.audio]||0);pb.textContent=`▶ Play audio (${cnt()} plays left)`;pb.onclick=async()=>{if(cnt()<=0)return;plays[q.audio]=(plays[q.audio]||0)+1;pb.textContent=`▶ Play audio (${cnt()} plays left)`;await sayNow(q.audio);};box.append(el('div',{style:'margin:10px 0'},pb));}
+box.append(el('h3',{},q.q));const fb=el('div',{class:'fb',style:'display:none'});
+const finish=(ok,userAns)=>{recordQ(q,ok);if(ok)correct++;const bt=byTopic[q.t]||(byTopic[q.t]={c:0,n:0});bt.n++;if(ok)bt.c++;fb.style.display='block';fb.replaceChildren(el('b',{},ok?'✔ Correct. ':'✘ Not correct. '),q.o?'':(ok?'':`Answer: ${q.ans[0]}. `),q.e||'');
+if(!inMock){if(ok){const p=rnd(PRAISE);talk([de(p[0]),en(p[1])],'smile');}else{const f=rnd(FIRM);talk([de(f[0]),en(f[1]+' '+(q.e||''))],'firm');}}
+const nb=el('button',{class:'b'},i+1<qs.length?'Next ▶':'Finish');nb.onclick=()=>{i++;next();};fb.append(el('div',{},nb));};
+if(q.o){const idx=shuffle(q.o.map((_,k)=>k));const btns=[];idx.forEach(k=>{const b=el('button',{class:'opt'},q.o[k]);b.onclick=()=>{if(b.dataset.done)return;btns.forEach(x=>x.dataset.done=1);const ok=k===q.a;b.classList.add(ok?'ok':'no');if(!ok)btns[idx.indexOf(q.a)].classList.add('ok');finish(ok);};btns.push(b);box.append(b);});}
+else{const inp=el('input',{type:'text',placeholder:'Type your answer',autocomplete:'off'});const sb=el('button',{class:'b'},'Check');const go=()=>{if(sb.dataset.done)return;sb.dataset.done=1;const ok=q.ans.some(a=>norm(a)===norm(inp.value));inp.disabled=true;finish(ok);};sb.onclick=go;inp.addEventListener('keydown',e=>{if(e.key==='Enter')go();});box.append(inp,el('div',{style:'margin-top:8px'},sb));setTimeout(()=>inp.focus(),50);}
+box.append(fb);}
+next();});}
+function summary(r,{again,back,title='Result'}={}){const w=Object.entries(r.byTopic).filter(([t,v])=>v.c<v.n).map(([t])=>topicName(t));const p=r.total?r.correct/r.total:0;const box=el('div',{class:'card'},el('h2',{},title),el('h1',{},`${r.correct} / ${r.total}  (${pct(p)}%)`),w.length?el('p',{},'Revise: ',...w.map(x=>el('span',{class:'tag'},x))):el('p',{},'No weak spots in this round.'),el('p',{class:'muted'},'Your plan has been updated. Weak topics will appear more often.'));if(again)box.append(btn('Again ▶',again,'', 'b'));if(back)box.append(btn('Back',back));view(el('div',{},box));talk(p>=0.8?[de('Sehr gut gemacht!'),en('Well done. Keep the pace.')]:[en(`You scored ${pct(p)} percent. Review: ${w.join(', ')||'nothing'}. We practise these again.`)],p>=0.8?'smile':'firm');}
+
+/* ============ writing ============ */
+async function ltCheck(text){const r=await fetch('https://api.languagetool.org/v2/check',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({text,language:'de-DE'})});if(!r.ok)throw new Error('lt '+r.status);return (await r.json()).matches;}
+function scoreWriting(text,p,matches){const words=text.trim().split(/\s+/).filter(Boolean);const n=words.length;const found=p.req.map(r=>[r,r.re.test(text)]);const conn=CONN.filter(c=>new RegExp('\\b'+c+'\\b','i').test(text));const need=p.l==='B2'?5:p.l==='B1'?3:1;const parts={length:Math.min(1,n/p.min),req:p.req.length?found.filter(f=>f[1]).length/p.req.length:1,conn:Math.min(1,conn.length/need),gram:matches?Math.max(0,1-(matches.length/Math.max(n,1))*8):null};const w={length:.2,req:.25,conn:.2,gram:.35};let tot=0,ws=0;for(const k in parts){if(parts[k]==null)continue;tot+=parts[k]*w[k];ws+=w[k];}return{n,found,conn,parts,total:tot/ws};}
+function writeTask(p,{mock=false}={}){return new Promise(resolve=>{const ta=el('textarea',{placeholder:'Schreiben Sie hier auf Deutsch…'});const wc=el('div',{class:'muted'},`0 / ${p.min} words`);ta.addEventListener('input',()=>{wc.textContent=`${ta.value.trim().split(/\s+/).filter(Boolean).length} / ${p.min} words`;});const out=el('div');const sub=el('button',{class:'b'},mock?'Submit & continue':'Check my text');
+sub.onclick=async()=>{const text=ta.value.trim();if(text.split(/\s+/).length<5){out.replaceChildren(el('p',{class:'warn'},'Write more first.'));return;}sub.disabled=true;out.replaceChildren(el('p',{class:'muted'},'Checking grammar with LanguageTool (free online service)…'));let matches=null,note='';try{matches=await ltCheck(text);}catch(e){note='Grammar check unavailable (offline or rate limit). Score uses length, required elements and connectors only.';}
+const r=scoreWriting(text,p,matches);bumpSkill('write',r.total);S.writing.push({d:tdy(),t:p.title,s:r.total});S.xp+=Math.round(r.total*30);touch();save();
+const card=el('div',{class:'card'},el('h3',{},`Writing score: ${pct(r.total)}%`),bar('Length',r.parts.length),bar('Required elements',r.parts.req),bar('Connectors / variety',r.parts.conn),r.parts.gram!=null?bar('Grammar & spelling',r.parts.gram):el('p',{class:'warn'},note),el('p',{},r.found.map(([q,ok])=>el('div',{},(ok?'✔ ':'✘ ')+q.n))),el('p',{class:'muted'},'Connectors used: '+(r.conn.join(', ')||'none')));
+if(matches&&matches.length){card.append(el('h3',{},`Corrections (${matches.length})`));matches.slice(0,12).forEach(m=>card.append(el('div',{class:'fb'},el('div',{},'…'+text.substr(Math.max(0,m.offset-15),m.length+30)+'…'),el('b',{},m.message),m.replacements&&m.replacements.length?el('div',{class:'muted'},'Try: '+m.replacements.slice(0,3).map(x=>x.value).join(' · ')):null)));}
+if(matches&&!matches.length)card.append(el('p',{},'✔ No grammar or spelling issues found.'));
+out.replaceChildren(card);if(mock){out.append(btn('Continue ▶',()=>resolve({score:r.total}),'','b'));}else{out.append(btn('🔊 Teacher reads my text',()=>sayNow(text),'', 'b g'),btn('Another task',()=>go('write')));resolve({score:r.total});}
+talk(r.total>=0.75?[de('Gut geschrieben!'),en('Good text. Fix the marked points.')]:[en(`Score ${pct(r.total)} percent. Fix the corrections and use more connectors like weil, obwohl and deshalb.`)],r.total>=0.75?'smile':'firm');};
+const box=el('div',{},el('div',{class:'card'},el('span',{class:'tag'},p.l),el('h3',{},p.title),el('p',{},p.task)),ta,wc,el('div',{style:'margin-top:8px'},sub,btn('🔊 Read the task',()=>sayNow(p.task))),out);if(mock)view(el('div',{},el('h2',{},'Mock test · Schreiben'),box));else view(el('div',{},el('h2',{},'Write'),box));});}
+
+/* ============ lookup (free sources) ============ */
+async function lookupWord(word){const out={defs:[],ex:[]};const clean=word.replace(/[^\p{L}-]/gu,'');try{const r=await fetch('https://en.wiktionary.org/api/rest_v1/page/definition/'+encodeURIComponent(clean));if(r.ok){const j=await r.json();const arr=j.de||j.De||[];arr.forEach(e=>(e.definitions||[]).slice(0,3).forEach(d=>{const t=new DOMParser().parseFromString(d.definition||'','text/html').body.textContent.trim();if(t)out.defs.push((e.partOfSpeech?e.partOfSpeech+': ':'')+t);}));}}catch(e){}
+try{const r=await fetch('https://tatoeba.org/en/api_v0/search?from=deu&to=eng&query='+encodeURIComponent(clean)+'&orphans=no&unapproved=no&sort=relevance');if(r.ok){const j=await r.json();(j.results||[]).slice(0,4).forEach(x=>{const tr=(x.translations||[]).flat().find(t=>t&&t.lang==='eng');out.ex.push([x.text,tr?tr.text:'']);});}}catch(e){}
+return out;}
+async function showLookup(word,box){box.replaceChildren(el('b',{},word),' ',btn('🔊',()=>sayNow(word)),el('div',{class:'muted'},'Looking up (Wiktionary, Tatoeba)…'));const r=await lookupWord(word);box.replaceChildren(el('h3',{},word,' ',btn('🔊',()=>sayNow(word),'Listen')),r.defs.length?el('ul',{},r.defs.map(d=>el('li',{},d))):el('p',{class:'muted'},'No dictionary entry found (or you are offline / the site blocked the request).'),...r.ex.map(x=>speakRow(x[0],x[1])),el('p',{class:'muted'},'Sources: en.wiktionary.org (CC BY-SA), tatoeba.org (CC BY 2.0). Native audio: ',el('a',{href:'https://forvo.com/word/'+encodeURIComponent(word)+'/#de',target:'_blank',style:'color:var(--acc)'},'Forvo'),' · ',el('a',{href:'https://youglish.com/pronounce/'+encodeURIComponent(word)+'/german',target:'_blank',style:'color:var(--acc)'},'YouGlish')));}
+
+/* ============ views ============ */
+const views={};
+const NAV=[['dash','🏠','Dashboard'],['lessons','📘','Lessons'],['speak','🎤','Speak'],['listen','👂','Listen'],['read','📖','Read'],['write','✍️','Write'],['practice','🎯','Adaptive practice'],['mock','📝','Mock test'],['res','🧰','Free resources'],['set','⚙️','Settings']];
+let curView='dash';
+function renderNav(){$('#nav').replaceChildren(el('h1',{},'🇩🇪 Deutsch Mentor'),...NAV.map(([k,i,n])=>el('button',{class:k===curView?'on':'',onclick:()=>go(k)},i+' '+n)));}
+function go(k,a){curView=k;renderNav();views[k](a);}
+const stat=(l,v)=>el('div',{class:'card stat'},el('div',{class:'muted'},l),el('b',{},v));
+
+views.dash=()=>{const p=plan();const root=el('div',{},el('h1',{},'Dashboard'));
+root.append(el('div',{class:'grid'},stat('Working level',p.lvl),stat('Streak',streak()+' days'),stat('XP',S.xp),stat('Mock tests',S.mocks.length)));
+if(!S.settings.placed)root.append(el('div',{class:'card'},el('h3',{},'Start here: placement test'),el('p',{},'14 questions across A1–B2. The app sets your starting level and builds your plan from the result.'),btn('Take placement test ▶',()=>runPlacement(),'','b')));
+const sk=el('div',{class:'card'},el('h3',{},'Skills'));[['speak','Speaking'],['listen','Listening'],['read','Reading'],['write','Writing']].forEach(([k,n])=>sk.append(bar(n,(S.skills[k]||{v:0}).v)));LV.forEach(l=>sk.append(bar('Grammar & vocabulary '+l,levelAvg(l))));root.append(sk);
+const pl=el('div',{class:'card'},el('h3',{},'Today\'s plan (auto-adapted to your results)'));
+pl.append(el('div',{},'1. New lesson: ',el('b',{},p.next.n),' ',btn('Open',()=>go('lessons',p.next.id))));
+pl.append(el('div',{},'2. Fix your weakest topics: ',...p.weak.map(t=>el('span',{class:'tag'},`${t.n} (${pct(mast(t.id))}%)`)),' ',btn('Practise them',()=>practice(p.weak.map(t=>t.id)))));
+pl.append(el('div',{},'3. Speaking, 10 minutes: ',...(p.sounds.length?p.sounds.map(x=>el('span',{class:'tag'},x.s.n)):[el('span',{class:'tag'},'ü'),el('span',{class:'tag'},'ö'),el('span',{class:'tag'},'ch')]),' ',btn('Sound drills',()=>go('speak','drill'))));
+pl.append(el('div',{},'4. One reading and one listening text ',btn('Read',()=>go('read')),btn('Listen',()=>go('listen'))));
+pl.append(el('div',{},'5. Every 3 days: one writing task and one full mock test ',btn('Write',()=>go('write')),btn('Mock',()=>go('mock'))));
+root.append(pl);
+if(p.sounds.length){const c=el('div',{class:'card'},el('h3',{},'Sounds that need work'));p.sounds.forEach(x=>c.append(el('div',{class:'fb'},el('b',{},`${x.s.n} — ${pct(x.r)}% missed. `),x.s.tip)));root.append(c);}
+if(S.mocks.length){const c=el('div',{class:'card'},el('h3',{},'Mock test history'));S.mocks.slice(-6).reverse().forEach(m=>c.append(bar(`${m.d} · ${m.est}`,m.total)));root.append(c);}
+view(root);if(!views.dash.greeted){views.dash.greeted=1;talk([de('Guten Tag! Ich bin Herr Weber, Ihr Lehrer.'),en(`Welcome. You are working at level ${p.lvl}. Today we focus on ${p.next.n}. Discipline brings fluency.`)],'smile');}};
+
+views.lessons=(open)=>{if(open&&typeof open==='string')return lesson(TOPICS.find(t=>t.id===open));const root=el('div',{},el('h1',{},'Lessons A1 → B2'),el('p',{class:'muted'},'Each lesson: explanation → listen & repeat → quiz. Mastery bars update from your answers.'));LV.forEach(l=>{root.append(el('h2',{},l));TOPICS.filter(t=>t.l===l).forEach(t=>root.append(el('div',{class:'card',style:'display:flex;gap:14px;align-items:center'},el('div',{style:'flex:1'},el('b',{},t.n),el('div',{class:'bar',style:'margin-top:6px'},el('i',{style:`width:${pct(mast(t.id))}%`}))),btn('Open ▶',()=>lesson(t),'','b'))));});view(root);};
+function lesson(t){const root=el('div',{},btn('← All lessons',()=>go('lessons')),el('h1',{},t.n),el('span',{class:'tag'},t.l),el('div',{class:'card',html:t.intro}));if(t.my)root.append(el('div',{class:'card',style:'border-color:var(--acc)'},el('b',{},'🇮🇳 For you (Telugu · Hindi · Urdu): '),t.my));
+const ex=el('div',{class:'card'},el('h3',{},'Listen & repeat'),el('p',{class:'muted'},'🔊 normal · 🐢 slow · 🎤 you speak (Chrome/Edge)'));t.ex.forEach(x=>ex.append(speakRow(x[0],x[1])));root.append(ex);
+const qs=QS.filter(q=>q.t===t.id);root.append(el('div',{class:'card'},el('h3',{},'Check yourself'),el('p',{},`${qs.length} questions on this topic.`),btn('Start quiz ▶',async()=>{const r=await quiz(shuffle(qs),{title:t.n});summary(r,{again:()=>lesson(t),back:()=>go('lessons'),title:t.n});},'','b')));
+view(root);talk([en(`Lesson: ${t.n}. Read the explanation, then repeat every example aloud.`)],'smile');}
+
+views.speak=(mode)=>{const root=el('div',{},el('h1',{},'Speak'));const tabs=el('div',{class:'chips'});const body=el('div');
+const sel=m=>{body.replaceChildren();if(m==='phrases')phrases(body);else if(m==='drill')drills(body);else free(body);};
+[['phrases','Repeat phrases'],['drill','Sound drills'],['free','Free speaking (B2)']].forEach(([k,n])=>tabs.append(btn(n,()=>sel(k),'','b')));
+root.append(tabs,body);view(root);sel(mode||'phrases');
+function pool(){const cap=li(curLevel())+1;const items=[];TOPICS.filter(t=>li(t.l)<=cap).forEach(t=>t.ex.forEach(x=>{if(x[0].length>8&&x[0].length<90&&!/,\s\w+,\s\w+,/.test(x[0]))items.push({de:x[0],en:x[1],l:t.l});}));SPEAKPOOL.filter(x=>li(x[2])<=cap).forEach(x=>items.push({de:x[0],en:x[1],l:x[2]}));return items;}
+function phrases(b){const ws=weakSounds();const items=pool();const w=items.map(it=>{let s=1;ws.forEach(x=>{if(x.s.re.test(it.de))s+=3;});return s;});function pickP(n){const o=[],idx=items.map((_,i)=>i);while(o.length<n&&idx.length){const tot=idx.reduce((a,i)=>a+w[i],0);let r=Math.random()*tot,k=0;for(;k<idx.length-1;k++){r-=w[idx[k]];if(r<=0)break;}o.push(items[idx.splice(k,1)[0]]);}return o;}
+function round(){b.replaceChildren(el('p',{class:'muted'},ws.length?'Phrases are chosen to include your weak sounds: '+ws.map(x=>x.s.n).join(', '):'Phrases are chosen for your level. Weak sounds will be targeted once I have data.'),...pickP(6).map(it=>speakRow(it.de,it.en)),btn('New set ▶',round,'','b'));}
+round();}
+function drills(b){b.replaceChildren(el('p',{class:'muted'},'Pick a sound. Read the tip, listen, then say each word. Repeat until all are green.'));const chips=el('div',{class:'chips'});const area=el('div');SOUNDS.forEach(s=>{const o=S.sounds[s.id];chips.append(btn(s.n+(o&&o.m+o.h>=3?` ${pct(o.h/(o.h+o.m))}%`:''),()=>{area.replaceChildren(el('div',{class:'card'},el('h3',{},s.n),el('p',{},s.tip)),el('div',{class:'card'},...s.drill.map(w=>speakRow(w,''))));talk([en(s.tip)],'firm');}));});b.append(chips,area);}
+function free(b){let h=null;const prompt=rnd(MONO);const txt=el('div',{class:'pass'},'…');const out=el('div');b.replaceChildren(el('div',{class:'card'},el('span',{class:'tag'},'B2'),el('h3',{},prompt),el('p',{class:'muted'},'Speak for 60–120 seconds. Press Start, speak, then Stop. Use connectors and opinion phrases.'),btn('🔊 Read topic',()=>sayNow(prompt))),el('div',{},btn('● Start',()=>{try{h=listenLong((f,i)=>{txt.textContent=(f+' '+i).trim()||'…';});h.t0=Date.now();}catch(e){out.replaceChildren(el('p',{class:'warn'},errMsg(e)));}},'','b'),btn('■ Stop & analyse',async()=>{if(!h)return;const sec=(Date.now()-h.t0)/1000;const text=h.stop().trim()||txt.textContent;h=null;if(text.length<10){out.replaceChildren(el('p',{class:'warn'},'Too little recognised.'));return;}const words=text.split(/\s+/);const conn=CONN.filter(c=>new RegExp('\\b'+c+'\\b','i').test(text));const op=/(Meiner Meinung nach|Ich finde|Ich denke|Ich glaube|Ich bin der Ansicht|einerseits|andererseits|Zusammenfassend)/i.test(text);const wpm=Math.round(words.length/(sec/60));let matches=null;try{matches=await ltCheck(text);}catch(e){}const sc=Math.min(1,words.length/90)*0.3+Math.min(1,conn.length/5)*0.3+(op?0.15:0)+(matches?Math.max(0,1-matches.length/words.length*8)*0.25:0.12);bumpSkill('speak',Math.min(1,sc));touch();save();out.replaceChildren(el('div',{class:'card'},el('h3',{},`Speaking estimate: ${pct(Math.min(1,sc))}%`),el('p',{},`${words.length} words · ${wpm} words/min · connectors: ${conn.join(', ')||'none'} · opinion phrase: ${op?'yes':'missing'}`),matches&&matches.length?el('div',{},el('b',{},'Grammar notes:'),...matches.slice(0,8).map(m=>el('div',{class:'fb'},m.message))):el('p',{},matches?'✔ No grammar issues detected in the transcript.':'Grammar check unavailable offline.'),el('p',{class:'muted'},'Recognition may auto-correct small errors, so this overestimates grammar accuracy. Aim for 90+ words/minute of clear speech and 5+ connectors.')));talk([en(`${words.length} words, ${conn.length} connectors. ${conn.length<4?'Use more connectors: weil, obwohl, deshalb, einerseits, andererseits.':'Good variety.'}`)],'firm');},'','b g')),el('h3',{},'Transcript'),txt,out);}
+};
+
+views.listen=()=>{const root=el('div',{},el('h1',{},'Listen'));const body=el('div');root.append(el('div',{class:'chips'},btn('Dictation',()=>dict(),'','b'),btn('Comprehension',()=>comp(),'','b')),body);view(root);dict();
+function dict(){body.replaceChildren();const cap=li(curLevel())+1;const items=[];TOPICS.filter(t=>li(t.l)<=cap).forEach(t=>t.ex.forEach(x=>{if(x[0].length>8&&x[0].length<80&&!/,\s\w+,\s\w+,/.test(x[0]))items.push(x[0]);}));SPEAKPOOL.filter(x=>li(x[2])<=cap).forEach(x=>items.push(x[0]));const target=rnd(items);const inp=el('input',{type:'text',placeholder:'Type what you hear…',autocomplete:'off'});const out=el('div');const chk=()=>{const r=compare(target,inp.value);const ok=norm(target)===norm(inp.value);bumpSkill('listen',r.score);S.xp+=Math.round(r.score*6);touch();save();out.replaceChildren(el('div',{class:'card'},el('b',{},ok?'✔ Perfect':`Score ${pct(r.score)}%`),el('div',{},'Correct: ',...r.disp.map((w,i)=>el('span',{class:'w s'+r.marks[i]},w))),el('div',{class:'muted'},'Your spelling must match exactly (capital letters for nouns count in the real exam, ignored here).')),btn('Next ▶',dict,'','b'));talk([ok?de('Sehr gut!'):en('Listen again and write every word.')],ok?'smile':'firm');};body.append(el('div',{class:'card'},el('p',{},'Listen and write the sentence.'),btn('🔊 Play',()=>sayNow(target),'','b'),btn('🐢 Slow',()=>sayNow(target,{rate:0.5}),'','b g')),inp,el('div',{style:'margin-top:8px'},btn('Check',chk,'','b')),out);inp.addEventListener('keydown',e=>{if(e.key==='Enter')chk();});sayNow(target);}
+function comp(){body.replaceChildren(el('p',{class:'muted'},'Listen (max 2 plays), then answer. No transcript shown.'),...LISTEN.map((t,k)=>el('div',{class:'card',style:'display:flex;justify-content:space-between;align-items:center'},el('div',{},el('span',{class:'tag'},t.l),t.title),btn('Start ▶',async()=>{const r=await quiz(listenQs(t,k),{title:t.title});summary(r,{again:()=>go('listen'),back:()=>go('listen'),title:t.title});},'','b'))));}
+};
+const listenQs=(t,k)=>t.qs.map((x,j)=>({id:'lis_'+k+'_'+j,t:'listening',l:t.l,q:x[0],o:x[1],a:x[2],e:'Transcript: '+t.text,audio:t.text}));
+const readQs=(t,k)=>t.qs.map((x,j)=>({id:'rea_'+k+'_'+j,t:'reading',l:t.l,q:x[0],o:x[1],a:x[2],e:'Look for the key phrase in the text.',ctx:t.text}));
+
+views.read=()=>{const root=el('div',{},el('h1',{},'Read'),el('p',{class:'muted'},'Tap any word in the text to hear it and see its meaning.'));READ.forEach((t,k)=>root.append(el('div',{class:'card',style:'display:flex;justify-content:space-between;align-items:center'},el('div',{},el('span',{class:'tag'},t.l),t.title),btn('Open ▶',()=>openRead(t,k),'','b'))));
+root.append(el('div',{class:'card'},el('h3',{},'More free reading at your level'),el('p',{class:'muted'},'Nachrichtenleicht (Deutschlandfunk, A2), DW Langsam gesprochene Nachrichten, DW Top-Thema (B1), Tagesschau in einfacher Sprache.'),el('a',{class:'b',href:'https://www.nachrichtenleicht.de',target:'_blank'},'Nachrichtenleicht'),el('a',{class:'b',href:'https://learngerman.dw.com/de/top-thema/s-58111637',target:'_blank'},'DW Top-Thema')));view(root);
+function openRead(t,k){const lk=el('div',{class:'card'},el('span',{class:'muted'},'Tap a word…'));const pass=el('div',{class:'pass'},...t.text.split(/(\s+)/).map(w=>/\S/.test(w)?el('span',{onclick:()=>showLookup(w,lk)},w):w));view(el('div',{},btn('← Back',()=>go('read')),el('h2',{},t.title),el('span',{class:'tag'},t.l),pass,btn('🔊 Teacher reads it',()=>sayNow(t.text),'','b'),lk,btn('Questions ▶',async()=>{const r=await quiz(readQs(t,k),{title:t.title});summary(r,{again:()=>openRead(t,k),back:()=>go('read'),title:t.title});},'','b')));}};
+
+views.write=()=>{const root=el('div',{},el('h1',{},'Write'),el('p',{class:'muted'},'Your text is checked with LanguageTool (free online grammar checker) plus required-element and connector scoring.'));WRITE.forEach(p=>root.append(el('div',{class:'card',style:'display:flex;justify-content:space-between;align-items:center'},el('div',{},el('span',{class:'tag'},p.l),p.title,el('div',{class:'muted'},p.min+'+ words')),btn('Write ▶',()=>writeTask(p),'','b'))));if(S.writing.length){const c=el('div',{class:'card'},el('h3',{},'Previous attempts'));S.writing.slice(-5).reverse().forEach(w=>c.append(bar(w.d+' · '+w.t,w.s)));root.append(c);}view(root);};
+
+function practice(topics){const qs=pickQs(10,{topics});if(!qs.length){view(el('div',{class:'card'},'No questions available.'));return;}quiz(qs,{title:'Adaptive practice'}).then(r=>summary(r,{again:()=>practice(topics),back:()=>go('dash'),title:'Practice result'}));}
+views.practice=()=>{const p=plan();view(el('div',{},el('h1',{},'Adaptive practice'),el('div',{class:'card'},el('p',{},`Current level: ${p.lvl}. Questions are chosen by weakness: topics you fail appear far more often, topics you mastered appear rarely.`),el('p',{},'Weakest now: ',...p.weak.map(t=>el('span',{class:'tag'},`${t.n} ${pct(mast(t.id))}%`))),btn('10 mixed questions ▶',()=>practice(),'','b'),btn('Only my weakest 3 topics ▶',()=>practice(p.weak.map(t=>t.id)),'','b g')),el('div',{class:'card'},el('h3',{},'Pick a topic'),el('div',{class:'chips'},...TOPICS.map(t=>btn(`${t.l} ${t.n}`,()=>practice([t.id])))))));};
+
+async function runPlacement(){const qs=[];LV.forEach(l=>{qs.push(...shuffle(QS.filter(q=>q.l===l)).slice(0,l==='A1'?3:4));});const r=await quizPlace(qs);}
+async function quizPlace(qs){const r=await quiz(qs,{title:'Placement test',inMock:true});LV.forEach(l=>{const ql=qs.filter(q=>q.l===l);const ok=ql.filter(q=>S.q[q.id]&&S.q[q.id].ok).length;if(ql.length&&ok/ql.length>=0.6){TOPICS.filter(t=>t.l===l).forEach(t=>{S.mastery[t.id]=Math.max(S.mastery[t.id]||0,0.65);});}});S.settings.placed=true;save();summary(r,{back:()=>go('dash'),title:'Placement result'});}
+
+views.mock=()=>{view(el('div',{},el('h1',{},'Mock test (B2 practice)'),el('div',{class:'card'},el('p',{},'Sections: Lesen · Hören · Grammatik & Wortschatz · Schreiben · Sprechen. About 45–60 minutes. After the test the weak topics move to the top of your plan.'),el('p',{class:'warn'},'This is a practice estimate. The official certificate must be taken at a test centre (Goethe-Zertifikat B2, telc Deutsch B2, TestDaF, ÖSD).'),btn('Start full mock ▶',runMock,'','b'),btn('Placement test',runPlacement,'','b g'))));};
+const gate=(title,text)=>new Promise(r=>{view(el('div',{class:'card'},el('h2',{},title),el('p',{},text),btn('Begin ▶',r,'','b')));talk([en(`${title}. ${text}`)],'firm');});
+async function runMock(){const res={};
+await gate('Section 1 · Lesen','Read two texts and answer the questions.');let a={c:0,n:0};for(const k of [1,2]){const t=READ[k];const r=await quiz(readQs(t,k),{title:'Lesen: '+t.title,inMock:true});a.c+=r.correct;a.n+=r.total;}res.Lesen=a.c/a.n;
+await gate('Section 2 · Hören','Listen to two recordings. Each can be played twice.');a={c:0,n:0};for(const k of [1,2]){const t=LISTEN[k];const r=await quiz(listenQs(t,k),{title:'Hören: '+t.title,inMock:true});a.c+=r.correct;a.n+=r.total;}res['Hören']=a.c/a.n;
+await gate('Section 3 · Grammatik & Wortschatz','14 questions: A2, B1 and B2 level.');const gq=[...pickQs(3,{levels:['A2'],cap:3}),...pickQs(5,{levels:['B1'],cap:3}),...pickQs(6,{levels:['B2'],cap:3})];const gr=await quiz(shuffle(gq),{title:'Grammatik & Wortschatz',inMock:true});res.Grammatik=gr.correct/gr.total;
+await gate('Section 4 · Schreiben','Write a formal text. Take your time.');const w=await writeTask(WRITE[rnd([2,3])],{mock:true});res.Schreiben=w.score;
+await gate('Section 5 · Sprechen','Say each sentence clearly. Your score is based on what the recogniser understands.');const ph=shuffle(SPEAKPOOL.filter(x=>x[2]!=='A1')).slice(0,3);let sp=0;for(const p of ph){const out=el('div',{class:'res'});let got=null;await new Promise(done=>{view(el('div',{class:'card'},el('h2',{},'Sprechen'),el('div',{class:'de',style:'font-size:22px'},p[0]),el('div',{class:'muted'},p[1]),el('div',{style:'margin:8px 0'},btn('🔊',()=>sayNow(p[0]),'','b'),btn('🎤 Speak',async()=>{got=await speakCheck(p[0],out,true)||got;},'','b'),btn('Next ▶',done,'','b g')),out));});sp+=got?got.score:0;}res.Sprechen=sp/ph.length;
+const keys=Object.keys(res);const total=keys.reduce((a,k)=>a+res[k],0)/keys.length;const est=total>=0.75?'B2 range':total>=0.6?'B1+ / near B2':total>=0.4?'A2–B1':'A1–A2';S.mocks.push({d:tdy(),total,est,res});S.xp+=Math.round(total*100);touch();save();
+const weakest=keys.sort((a,b)=>res[a]-res[b]).slice(0,2);const p=plan();
+view(el('div',{},el('h1',{},'Mock result'),el('div',{class:'card'},el('h2',{},`${pct(total)}% — estimated level: ${est}`),...keys.map(k=>bar(k,res[k])),el('p',{},'Weakest sections: ',...weakest.map(k=>el('span',{class:'tag'},k))),el('p',{},'Topics to repeat first: ',...p.weak.map(t=>el('span',{class:'tag'},t.n)),...p.sounds.map(x=>el('span',{class:'tag'},'sound '+x.s.n))),el('p',{class:'muted'},'Your plan, practice questions and speaking phrases now follow these results.'),btn('Go to plan',()=>go('dash'),'','b'),btn('Practise weak topics',()=>practice(p.weak.map(t=>t.id)),'','b g'))));
+talk([en(`Mock result: ${pct(total)} percent. Estimated level: ${est}. Weakest: ${weakest.join(' and ')}. We work on these now.`)],total>=0.6?'smile':'firm');}
+
+views.res=()=>{const lk=el('div',{class:'card'},el('span',{class:'muted'},'Look up a German word below.'));const inp=el('input',{type:'text',placeholder:'e.g. Küche, Verspätung, obwohl'});const go2=()=>{if(inp.value.trim())showLookup(inp.value.trim(),lk);};inp.addEventListener('keydown',e=>{if(e.key==='Enter')go2();});
+const L=(n,u,d)=>el('div',{class:'card'},el('a',{href:u,target:'_blank',style:'color:var(--acc);font-weight:600'},n),el('div',{class:'muted'},d));
+view(el('div',{},el('h1',{},'Free resources'),el('div',{class:'card'},el('h3',{},'Word lookup + example sentences'),inp,el('div',{style:'margin-top:8px'},btn('Look up',go2,'','b')),lk,el('p',{class:'muted'},'Uses the free Wiktionary and Tatoeba web services (internet needed).')),
+L('Forvo — native speaker recordings','https://forvo.com/languages/de/','Hear single words by real German speakers.'),L('YouGlish German','https://youglish.com/german','Words and phrases inside real videos.'),L('DW Learn German (Nicos Weg A1–B1, free)','https://learngerman.dw.com','Complete free course with video, audio and exercises.'),L('Goethe-Institut: free exercises & B2 sample exam','https://www.goethe.de/de/spr/ueb.html','Official practice material for the Goethe-Zertifikat B2.'),L('telc Deutsch B2 sample tests','https://www.telc.net/en/candidates/preparation-material/','Official model tests (some free).'),L('Easy German (YouTube)','https://www.youtube.com/@EasyGerman','Street interviews with German and English subtitles.'),L('LanguageTool','https://languagetool.org/de','Free grammar checker used inside the Write section.'),L('Deutschlandfunk Nachrichtenleicht','https://www.nachrichtenleicht.de','News in simple German with audio.')));};
+
+views.set=()=>{const de=voices.filter(v=>/^de/i.test(v.lang));const sel=el('select',{},el('option',{value:''},'Automatic'),...de.map(v=>el('option',{value:v.name,...(S.settings.voice===v.name?{selected:''}:{})},`${v.name} (${v.lang})`)));sel.onchange=()=>{S.settings.voice=sel.value;save();};
+const rate=el('input',{type:'range',min:'0.5',max:'1.1',step:'0.05',value:S.settings.rate});rate.oninput=()=>{S.settings.rate=+rate.value;save();};const pitch=el('input',{type:'range',min:'0.5',max:'1.4',step:'0.05',value:S.settings.pitch});pitch.oninput=()=>{S.settings.pitch=+pitch.value;save();};
+const g=el('input',{type:'checkbox',...(S.settings.guidance?{checked:''}:{})});g.onchange=()=>{S.settings.guidance=g.checked;save();};
+const file=el('input',{type:'file',accept:'application/json'});file.onchange=async()=>{try{S=Object.assign(defaults(),JSON.parse(await file.files[0].text()));save();go('dash');}catch(e){alert('Invalid file');}};
+view(el('div',{},el('h1',{},'Settings'),el('div',{class:'card'},el('h3',{},'Teacher voice'),de.length?sel:el('p',{class:'warn'},'No German voice found. Install one: Windows → Settings → Time & language → Speech → Add voices → German. macOS → System Settings → Accessibility → Spoken content → Manage voices. Chrome on Android/iOS uses system voices. Then reload.'),el('p',{},'German speaking speed (slower = clearer)'),rate,el('p',{},'Voice pitch (lower = firmer)'),pitch,el('p',{},el('label',{},g,' Teacher also speaks English guidance')),btn('Test voice',()=>sayNow('Guten Tag. Heute üben wir die Aussprache.'),'','b')),
+el('div',{class:'card'},el('h3',{},'Your data (stored only in this browser)'),btn('Export progress',()=>{const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),download:'deutsch-mentor-progress.json'});a.click();},'','b'),el('div',{style:'margin:8px 0'},'Import: ',file),btn('Reset everything',()=>{if(confirm('Delete all progress?')){S=defaults();save();go('dash');}},'','b g'))));};
+
+/* ============ boot ============ */
+(function(){const notes=[];if(!SR)notes.push('⚠ Speech recognition is not supported in this browser. Use Chrome or Edge for the microphone features.');else notes.push('✔ Microphone speech recognition available (Chrome/Edge send audio to an online service, so internet is needed for it).');if(!('speechSynthesis' in window))notes.push('⚠ No text-to-speech in this browser.');$('#envcheck').innerHTML=notes.join('<br>');
+$('#startBtn').onclick=()=>{$('#overlay').remove();renderNav();setMood('smile');views.dash();};
+renderNav();setMood('smile');})();
+</script>
+</body>
+</html>
